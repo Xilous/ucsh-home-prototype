@@ -87,7 +87,7 @@ const socialIcon = { Facebook: 'facebook', Instagram: 'instagram', LinkedIn: 'li
           </div>
         </div>
       ) : (
-        <div class="container mega__inner" style={`--cols:${item.columns.length}`}>
+        <div class="container mega__inner" style={`--cols:${item.columns.length};--feature:${['', '2.6fr', '1.6fr'][item.columns.length] || '0.9fr'}`}>
           {item.columns.map((col) => (
             <div>
               <span class="mega__col-title" data-mega-item>{col.title}</span>
@@ -98,7 +98,6 @@ const socialIcon = { Facebook: 'facebook', Instagram: 'instagram', LinkedIn: 'li
               </ul>
             </div>
           ))}
-          {Array.from({ length: Math.max(0, 3 - item.columns.length) }).map(() => <div aria-hidden="true" />)}
           {item.feature ? (
             <a class="mega__feature" href={href(item.feature.href)} data-mega-item>
               <Media src={item.feature.image} alt="" sizes="320px" max={960} />

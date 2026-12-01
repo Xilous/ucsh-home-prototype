@@ -29,6 +29,12 @@ export const primaryNav: NavItem[] = [
         ],
       },
     ],
+    feature: {
+      title: 'Your upper hand in hardware',
+      text: 'A family of companies serving homes and buildings since 1987.',
+      href: '/home/about/',
+      image: '/2026/06/UCSH-showroom.png',
+    },
   },
   {
     label: 'Commercial',

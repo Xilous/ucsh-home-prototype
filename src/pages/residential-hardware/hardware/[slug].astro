@@ -96,9 +96,10 @@ for (const o of appearances) {
     <section class="section">
       <div class="container split" style="align-items:start">
         <div class="stack" style="--stack:20px">
-          {brand.logo && <div class="card" style="display:inline-grid;place-items:center;padding:20px 28px;width:fit-content" data-reveal="up"><Media src={brand.logo} alt={`${brand.name} logo`} sizes="200px" max={480} style="max-height:64px;width:auto" /></div>}
+          {brand.logo && <span class="logo-card logo-card--color" style="width:min(100%,300px)" data-reveal="up"><Media src={brand.logo} alt={`${brand.name} logo`} sizes="300px" max={480} /></span>}
+          {/* The hero already carries the first paragraph; the body continues from the second. */}
           {brand.intro.slice(1).map((p) => <p class="lede" style="color:var(--ink)" data-reveal="up">{p}</p>)}
-          {brand.intro.length === 1 && <p class="lede" style="color:var(--ink)" data-reveal="up">{brand.intro[0]}</p>}
+          {brand.intro.length === 1 && <p class="lede" style="color:var(--ink)" data-reveal="up">See {brand.name} in person at our Leaside showroom, or ask our specialists for pricing and availability.</p>}
         </div>
         {byCategory.size > 0 && (
           <aside class="card stack" style="--stack:16px" data-reveal="up">

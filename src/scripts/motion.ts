@@ -10,13 +10,22 @@
  * Entrance animations wait for the loading overlay (loader.ts) to open, so the ones in the
  * first screen play where the visitor can see them rather than underneath it.
  */
-import { animate, inView, scroll, stagger, press, scopeMotion, type MotionScope } from 'motion';
+import { animate, hover, inView, scroll, stagger, press, scopeMotion, type MotionScope } from 'motion';
 import { revealed } from './loader';
+import { initMarquee } from './marquee';
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
 /** How far below its mask a split word starts. Clears the mask's bottom padding at any line height. */
 const SPLIT_FROM = 'translateY(120%)';
+
+/**
+ * The mask reveal, top to bottom. Both states trace the element's whole outline (the hidden
+ * one through a zero-width spike down the left edge), so IntersectionObserver, which measures
+ * a target through its own clip-path, always sees the full element. See global.css.
+ */
+const MASK_HIDDEN = 'polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%, 0% 100%, 0% 0%)';
+const MASK_SHOWN = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 100%, 0% 100%)';
 
 /** Wraps each word of an element's text in masks so lines can rise into place. */
 function splitWords(el: HTMLElement): HTMLElement[] {
@@ -75,7 +84,11 @@ function initEntrances(headlines: { el: HTMLElement; words: HTMLElement[] }[]) {
     const node = el as HTMLElement;
     const delay = Number(node.dataset.delay || 0);
     if (node.dataset.reveal === 'mask') {
-      animate(node, { clipPath: ['inset(0 0 100% 0)', 'inset(0 0 0% 0)'] }, { duration: 1.15, ease: EASE, delay });
+      animate(node, { clipPath: [MASK_HIDDEN, MASK_SHOWN] }, { duration: 1.15, ease: EASE, delay })
+        // A finished mask is a clip-path all the same: drop it so it cannot crop shadows or
+        // hovers. A frame later, because Motion writes the last keyframe to style after the
+        // promise settles.
+        .then(() => requestAnimationFrame(() => { node.style.clipPath = 'none'; }));
       const img = node.querySelector('img');
       if (img) animate(img, { transform: ['scale(1.16)', 'scale(1)'] }, { duration: 1.8, ease: EASE, delay });
     } else {
@@ -131,6 +144,34 @@ function initPress() {
   });
 }
 
+/**
+ * Photo cards (overlay tiles, mega menu features): under a mouse, the photo drifts a few
+ * pixels against the pointer on a soft spring, as if seen through a window, and settles back
+ * on leave. The hover zoom moves here from CSS so the two transforms compose (global.css
+ * turns the CSS transform transition off for these when this runs).
+ */
+const DRIFT = 14;
+function initPointerDrift() {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const spring = { type: 'spring', stiffness: 140, damping: 22 } as const;
+  hover('.tile--overlay, .mega__feature', (card) => {
+    const img = card.querySelector('img');
+    if (!img) return;
+    const move = (e: PointerEvent) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      animate(img, { x: -x * DRIFT, y: -y * DRIFT, scale: 1.08 }, spring);
+    };
+    card.addEventListener('pointermove', move);
+    animate(img, { scale: 1.08 }, spring);
+    return () => {
+      card.removeEventListener('pointermove', move);
+      animate(img, { x: 0, y: 0, scale: 1 }, { type: 'spring', stiffness: 90, damping: 20 });
+    };
+  });
+}
+
 /** Header: solid once the page scrolls, hidden while scrolling down, back on scroll up. */
 function initHeader() {
   const header = document.querySelector<HTMLElement>('.site-header');
@@ -170,5 +211,7 @@ export function initMotion() {
     initReveals(scope);
     initParallax();
     initPress();
+    initPointerDrift();
+    for (const m of Array.from(document.querySelectorAll<HTMLElement>('[data-marquee]'))) initMarquee(m);
   }, { matchMedia: 'motion' });
 }

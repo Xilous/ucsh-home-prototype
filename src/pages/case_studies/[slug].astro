@@ -23,6 +23,18 @@ const images = Object.values(galleries).flatMap((g) => (g.projects as { caseStud
 const unique = [...new Map(images.map((i) => [i.src, i])).values()];
 const primary = d.categories.find((c) => c !== 'commercial') || d.categories[0];
 const more = (await allCaseStudies()).filter((x) => x.id !== cs.id && x.data.categories.includes(primary)).slice(0, 3);
+
+// Legacy case studies open with a credits paragraph: the project name, then "Label: value"
+// lines (Architect, Contractor, Developer). Lift those into a facts panel and drop the
+// paragraph from the body. Narrative openers ("The problem: …") are not credits.
+let body = cs.body ?? '';
+const firstPara = body.match(/<p>([\s\S]*?)<\/p>/);
+const facts = (firstPara?.[1].split(/<br\s*\/?>/) ?? [])
+  .map((line) => line.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim())
+  .map((line) => line.match(/^([A-Za-z][A-Za-z &/]{1,24}):\s*(.{1,140})$/))
+  .filter((m): m is RegExpMatchArray => !!m && !/^the\s/i.test(m[1]))
+  .map((m) => ({ label: m[1], value: m[2] }));
+if (facts.length && firstPara) body = body.replace(firstPara[0], '');
 ---
 <Base title={d.seoTitle || d.title} description={d.description} image={d.image} type="article">
   <PageHero title={d.title} eyebrow="Case study" image={d.image} crumbs={[{ label: 'Projects', href: `/case_study_category/${primary}/` }, { label: d.title }]}>
@@ -32,8 +44,21 @@ const more = (await allCaseStudies()).filter((x) => x.id !== cs.id && x.data.cat
     </div>
   </PageHero>
 
+  {facts.length > 0 && (
+    <section class="cs-facts-band">
+      <div class="container">
+        <dl class="cs-facts" data-reveal-group data-stagger="0.06">
+          {facts.map((f) => (
+            <div class="cs-fact"><dt>{f.label}</dt><dd set:html={f.value} /></div>
+          ))}
+          <div class="cs-fact"><dt>Sector</dt><dd>{cats[primary]?.label}</dd></div>
+        </dl>
+      </div>
+    </section>
+  )}
+
   <section class="section">
-    <div class="container--narrow prose case-study" set:html={transformHtml(cs.body ?? '')} />
+    <div class="container--narrow prose case-study" set:html={transformHtml(body)} />
   </section>
 
   {unique.length > 0 && (
@@ -66,5 +91,18 @@ const more = (await allCaseStudies()).filter((x) => x.id !== cs.id && x.data.cat
   <AskExpert />
 </Base>
 <style is:global>
-  .case-study > p:first-child { font-size: 1.05rem; padding: 22px 24px; background: var(--paper-2); border-left: 2px solid var(--brass); border-radius: 2px; }
+  /* The body's opening paragraph (usually "The solution: …") reads as the lede. */
+  .case-study .legacy-body > p:first-child { font-size: 1.05rem; padding: 22px 24px; background: var(--paper-2); border-left: 2px solid var(--brass); border-radius: 2px; }
+
+  /* Project credits, set like the title block of a drawing. */
+  .cs-facts-band { background: var(--ink); color: var(--white); border-top: 1px solid var(--line-dark); }
+  .cs-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); margin: 0; }
+  .cs-fact { padding: clamp(22px, 3vw, 34px) clamp(18px, 2.4vw, 30px); border-left: 1px solid var(--line-dark); }
+  .cs-fact:first-child { border-left: 0; padding-left: 0; }
+  .cs-fact dt { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--brass); }
+  .cs-fact dd { margin: 10px 0 0; font-family: var(--font-display); font-size: var(--step-1); line-height: 1.25; text-wrap: balance; }
+  @media (max-width: 700px) {
+    .cs-fact { border-left: 0; border-top: 1px solid var(--line-dark); padding-left: 0; }
+    .cs-fact:first-child { border-top: 0; }
+  }
 </style>

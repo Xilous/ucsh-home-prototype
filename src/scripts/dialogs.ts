@@ -17,6 +17,16 @@ import { EASE } from './motion';
 const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const openers = new WeakMap<HTMLDialogElement, HTMLElement | null>();
 const closing = new WeakSet<HTMLDialogElement>();
+const exits = new WeakMap<HTMLDialogElement, () => Promise<unknown> | undefined>();
+
+/**
+ * Lets a dialog animate its own exit (the lightbox zooms its image back into the thumbnail).
+ * The function returns a promise to wait for, or undefined to fall back to the standard exit.
+ * A dialog with data-dialog-animate="custom" also animates its own entrance.
+ */
+export function setDialogExit(dialog: HTMLDialogElement, exit: () => Promise<unknown> | undefined) {
+  exits.set(dialog, exit);
+}
 
 export function openDialog(dialog: HTMLDialogElement, opener: HTMLElement | null = null, context: Record<string, string> = {}) {
   if (dialog.open) return;
@@ -24,7 +34,7 @@ export function openDialog(dialog: HTMLDialogElement, opener: HTMLElement | null
   dialog.dispatchEvent(new CustomEvent('dialog:open', { detail: context }));
   dialog.showModal();
   const panel = dialog.querySelector<HTMLElement>('.dialog__panel');
-  if (panel && !reduce()) {
+  if (panel && !reduce() && dialog.dataset.dialogAnimate !== 'custom') {
     animate(panel, { opacity: [0, 1], transform: ['translateY(28px) scale(0.985)', 'translateY(0px) scale(1)'] }, { type: 'spring', visualDuration: 0.5, bounce: 0 });
     const items = panel.querySelectorAll<HTMLElement>('[data-dialog-stagger] > *');
     if (items.length) animate(Array.from(items), { opacity: [0, 1], transform: ['translateY(12px)', 'translateY(0px)'] }, { duration: 0.5, ease: EASE, delay: (i: number) => 0.08 + i * 0.04 });
@@ -35,7 +45,9 @@ export async function closeDialog(dialog: HTMLDialogElement) {
   if (!dialog.open || closing.has(dialog)) return;
   closing.add(dialog);
   const panel = dialog.querySelector<HTMLElement>('.dialog__panel');
-  if (panel && !reduce()) {
+  const custom = reduce() ? undefined : exits.get(dialog)?.();
+  if (custom) await custom;
+  else if (panel && !reduce()) {
     await animate(panel, { opacity: 0, transform: 'translateY(16px) scale(0.985)' }, { duration: 0.22, ease: [0.4, 0, 1, 1] });
   }
   dialog.close();

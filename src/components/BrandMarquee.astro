@@ -1,5 +1,9 @@
 ---
-/** Continuous wall of brand logos; pauses on hover and stops under reduced motion. */
+/**
+ * Continuous wall of brand logos. CSS runs the loop (so it moves with or without the script);
+ * marquee.ts then drives its speed with Motion: it quickens with scroll velocity and eases to
+ * a crawl under the pointer. It stops entirely under reduced motion.
+ */
 import brandData from '../data/brands.json';
 import Media from './Media.astro';
 import { href } from '../lib/url';
@@ -11,13 +15,13 @@ const logos = [
   ...brandData.externalBrands.map((b) => ({ name: b.name, logo: b.logo, href: b.website, external: true })),
 ];
 ---
-<div class="marquee" style={`--duration:${duration}s`}>
+<div class="marquee" style={`--duration:${duration}s`} data-marquee>
   <div class="marquee__track">
     {[0, 1].map((copy) => (
       <div class="marquee__group" aria-hidden={copy === 1 ? 'true' : undefined}>
         {logos.map((l) => (
           <a href={l.href} tabindex={copy === 1 ? -1 : undefined} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener' : undefined} aria-label={l.name}>
-            <Media src={l.logo} alt="" sizes="170px" max={480} />
+            <span class="logo-card"><Media src={l.logo} alt="" sizes="196px" max={480} /></span>
           </a>
         ))}
       </div>

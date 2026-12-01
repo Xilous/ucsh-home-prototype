@@ -8,15 +8,24 @@ interface Props { id: string; images: { src: string | null; alt?: string }[]; ca
 const { id, images, caption } = Astro.props;
 const items = images.filter((i) => resolveMedia(i.src)).map((i) => ({ ...i, full: resolveMedia(i.src, 2400)! }));
 const dialogId = `lightbox-${id}`;
+// The first image takes four cells (two by two), the rest one each. At each column count the
+// last image spans whatever its row has left, so the grid always ends on a full row.
+const lastSpan = (cols: number) => {
+  const r = (items.length + 3) % cols;
+  return r === 0 ? 1 : cols - r + 1;
+};
+const spans = `--last-2:${lastSpan(2)};--last-3:${lastSpan(3)};--last-4:${lastSpan(4)}`;
 ---
 {items.length > 0 && (
   <>
-    <div class="gallery" data-lightbox={dialogId} data-reveal-group data-stagger="0.04">
-      {items.map((img, i) => (
-        <button class="gallery__item" type="button" data-lightbox-item data-full={img.full.src} data-srcset={img.full.srcset} data-caption={caption} aria-label={`Open image ${i + 1} of ${items.length}${caption ? ` — ${caption}` : ''}`}>
-          <Media src={img.src} alt={img.alt || ''} sizes={i === 0 ? '(min-width: 900px) 50vw, 100vw' : '(min-width: 900px) 25vw, 50vw'} max={960} />
-        </button>
-      ))}
+    <div class="gallery-wrap">
+      <div class="gallery" style={spans} data-lightbox={dialogId} data-reveal-group data-stagger="0.04">
+        {items.map((img, i) => (
+          <button class="gallery__item" type="button" data-lightbox-item data-full={img.full.src} data-srcset={img.full.srcset} data-caption={caption} aria-label={`Open image ${i + 1} of ${items.length}${caption ? ` — ${caption}` : ''}`}>
+            <Media src={img.src} alt={img.alt || ''} sizes={i === 0 ? '(min-width: 900px) 50vw, 100vw' : '(min-width: 900px) 25vw, 50vw'} max={960} />
+          </button>
+        ))}
+      </div>
     </div>
     <dialog id={dialogId} class="dialog lightbox" aria-label="Image viewer">
       <div class="dialog__panel">

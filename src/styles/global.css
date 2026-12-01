@@ -99,7 +99,9 @@ em.serif, .serif-italic { font-family: var(--font-display); font-style: italic; 
 .on-paper-2 { background: var(--paper-2); }
 .stack > * + * { margin-top: var(--stack, 1.1em); }
 .split { display: grid; gap: clamp(32px, 6vw, 96px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: center; }
-.grid { display: grid; gap: var(--grid-gap, clamp(16px, 2.2vw, 28px)); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 280px)), 1fr)); }
+/* auto-fit, not auto-fill: a row with fewer items than columns stretches them across the
+   row instead of leaving empty tracks on the right. */
+.grid { display: grid; gap: var(--grid-gap, clamp(16px, 2.2vw, 28px)); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 280px)), 1fr)); }
 .section-head { display: grid; gap: 20px; margin-bottom: clamp(36px, 5vw, 72px); max-width: 860px; }
 .section-head--split { max-width: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: end; gap: 24px 64px; }
 .rule { height: 1px; background: var(--line); border: 0; }
@@ -174,7 +176,6 @@ em.serif, .serif-italic { font-family: var(--font-display); font-style: italic; 
 .brand-mark { display: flex; align-items: center; gap: 12px; text-decoration: none; flex: none; }
 .brand-mark img { width: 82px; height: auto; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3)); }
 .brand-mark span { font-family: var(--font-display); font-size: 1.02rem; line-height: 1.1; letter-spacing: 0.01em; max-width: 13ch; }
-@media (max-width: 1240px) { .brand-mark span { display: none; } }
 
 .primary-nav { margin-inline: auto; }
 .primary-nav > ul { display: flex; gap: clamp(4px, 1.2vw, 18px); list-style: none; padding: 0; }
@@ -214,6 +215,21 @@ em.serif, .serif-italic { font-family: var(--font-display); font-style: italic; 
 .search-trigger svg { width: 16px; height: 16px; }
 .header-socials { display: flex; gap: 2px; }
 .menu-toggle { display: none; }
+/* The bar gives up its extras in steps as it narrows, so the nav and the call to action always
+   fit on one line: social links first (they are in the footer), then the search label, then
+   the wordmark, then the nav tightens; below 1080px everything moves into the menu. */
+.site-header .container { --container: 1560px; }
+@media (max-width: 1679px) { .header-socials { display: none; } }
+@media (max-width: 1480px) {
+  .search-trigger .label, .search-trigger .kbd { display: none; }
+  .search-trigger { width: 42px; padding: 0; justify-content: center; }
+}
+@media (max-width: 1340px) { .brand-mark span { display: none; } }
+@media (max-width: 1220px) {
+  .primary-nav__link { letter-spacing: 0.1em; padding: 0 6px; }
+  .primary-nav > ul { gap: 2px; }
+  .header-cta { padding-inline: 16px; }
+}
 @media (max-width: 1080px) {
   .primary-nav, .header-socials, .header-cta, .search-trigger .label, .search-trigger .kbd { display: none; }
   .menu-toggle { display: inline-grid; }
@@ -233,7 +249,10 @@ em.serif, .serif-italic { font-family: var(--font-display); font-style: italic; 
 .mega__overview svg { width: 20px; height: 20px; transition: transform 0.45s var(--ease-out); }
 .mega__overview:hover { color: var(--brass-bright); }
 .mega__overview:hover svg { transform: translateX(5px); }
-.mega__inner { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)) minmax(240px, 0.9fr); gap: 40px; padding-block: 26px 48px; }
+/* Link columns, then the feature card. A menu with fewer columns gives the feature their room
+   (--feature), so the panel is never a short list beside empty space. */
+.mega__inner { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)) minmax(240px, var(--feature, 0.9fr)); gap: 40px; padding-block: 26px 48px; }
+.mega__inner .mega__feature { min-height: 240px; }
 .mega__inner--wide { grid-template-columns: 2.4fr 1fr; }
 .mega__col-title { display: block; margin-bottom: 14px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--brass); text-decoration: none; }
 a.mega__col-title:hover { color: var(--brass-bright); }
@@ -358,6 +377,12 @@ a.mega__col-title:hover { color: var(--brass-bright); }
 .tile__media { position: relative; overflow: hidden; aspect-ratio: var(--ratio, 4 / 5); background: var(--paper-2); border-radius: var(--radius); }
 .tile__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s var(--ease-out), filter 0.6s; }
 .tile:hover .tile__media img, .tile:focus-visible .tile__media img { transform: scale(1.055); }
+/* With a mouse and motion allowed, motion.ts (initPointerDrift) animates these photos with a
+   spring; a CSS transform transition would chase every frame of it. */
+@media (hover: hover) and (pointer: fine) {
+  html.motion .tile--overlay .tile__media img, html.motion .mega__feature img { transition: filter 0.6s; }
+  html.motion .tile--overlay:hover .tile__media img, html.motion .mega__feature:hover img { transform: none; }
+}
 .tile__media--contain img { object-fit: contain; padding: 12%; background: var(--white); }
 .tile__body { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-top: 16px; }
 .tile__title { font-family: var(--font-display); font-size: var(--step-1); font-weight: 450; line-height: 1.2; }
@@ -518,15 +543,29 @@ html:has(dialog[open]) { overflow: hidden; }
 /* ==========================================================================
    Gallery & lightbox
    ========================================================================== */
-.gallery { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); grid-auto-flow: dense; }
-.gallery__item { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--paper-2); aspect-ratio: 1; cursor: zoom-in; }
+/* Square cells, the first image across two by two. Rows are sized from the wrapper's width
+   (container units), so an item can span several columns and stay one row tall; Gallery.astro
+   works out how far the last image spans at each column count, so every row ends flush. */
+.gallery-wrap { container-type: inline-size; }
+.gallery {
+  --cols: 2; --gap: 10px; --last: var(--last-2, 1);
+  display: grid; gap: var(--gap);
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: calc((100cqi - (var(--cols) - 1) * var(--gap)) / var(--cols));
+}
+@media (min-width: 700px) { .gallery { --cols: 3; --last: var(--last-3, 1); } }
+@media (min-width: 1000px) { .gallery { --cols: 4; --last: var(--last-4, 1); } }
+.gallery__item { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--paper-2); cursor: zoom-in; }
 .gallery__item:first-child { grid-column: span 2; grid-row: span 2; }
+.gallery__item:last-child:not(:first-child) { grid-column: span var(--last); }
 .gallery__item img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease-out); }
 .gallery__item:hover img { transform: scale(1.05); }
 .lightbox { --dialog-w: 100vw; max-height: 100dvh; margin: 0; height: 100dvh; max-width: 100vw; }
 .lightbox .dialog__panel { height: 100dvh; max-height: none; border-radius: 0; background: rgb(10 10 9 / 0.97); display: grid; grid-template-rows: auto 1fr auto; color: var(--white); overflow: hidden; }
 .lightbox__stage { position: relative; display: grid; place-items: center; padding: 0 clamp(12px, 6vw, 96px); min-height: 0; }
-.lightbox__stage img { max-height: 100%; max-width: 100%; object-fit: contain; border-radius: 2px; }
+/* lightbox.ts sizes the image to fit the stage itself, so its box is known before the full
+   resolution file arrives and the zoom from the thumbnail lands exactly. */
+.lightbox__stage img { max-height: 100%; max-width: 100%; object-fit: contain; border-radius: 2px; transform-origin: 50% 50%; }
 .lightbox__nav { position: absolute; top: 50%; translate: 0 -50%; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line-dark); display: grid; place-items: center; color: var(--white); background: rgb(14 14 13 / 0.4); }
 .lightbox__nav:hover { background: var(--brass); color: var(--ink); border-color: var(--brass); }
 .lightbox__nav svg { width: 16px; }
@@ -539,11 +578,19 @@ html:has(dialog[open]) { overflow: hidden; }
    ========================================================================== */
 .marquee { --gap: clamp(40px, 6vw, 96px); overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); }
 .marquee__track { display: flex; gap: var(--gap); width: max-content; animation: marquee var(--duration, 60s) linear infinite; }
-.marquee:hover .marquee__track { animation-play-state: paused; }
+/* Without the script, hovering pauses the loop; marquee.ts slows it with a spring instead. */
+.marquee:not([data-enhanced]):hover .marquee__track { animation-play-state: paused; }
 .marquee__group { display: flex; gap: var(--gap); align-items: center; }
-.marquee a { display: block; flex: none; }
-.marquee img { height: clamp(36px, 4vw, 52px); width: auto; max-width: 170px; object-fit: contain; filter: grayscale(1) contrast(1.1); opacity: 0.66; transition: filter 0.4s, opacity 0.4s, transform 0.5s var(--ease-out); mix-blend-mode: multiply; }
-.marquee a:hover img { filter: none; opacity: 1; transform: translateY(-2px); }
+.marquee { padding-block: 18px; margin-block: -18px; }
+.marquee a { display: block; flex: none; width: clamp(150px, 13vw, 196px); }
+.marquee a:hover .logo-card { transform: translateY(-4px); box-shadow: 0 26px 50px -30px rgb(14 14 13 / 0.45); border-color: var(--line-strong); }
+.marquee a:hover .logo-card img { filter: none; opacity: 1; transform: scale(1); }
+
+/* Brand logos. The source files are squares with the mark across the middle, so a 3:2 card
+   cover-crops to the mark and shows it several times larger than the file's own box. */
+.logo-card { display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 6px; background: var(--white); border: 1px solid var(--line); transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out), border-color 0.4s; }
+.logo-card img { width: 100%; height: 100%; object-fit: cover; transform: scale(0.94); filter: grayscale(1) contrast(1.05); opacity: 0.85; mix-blend-mode: multiply; transition: filter 0.5s, opacity 0.5s, transform 0.7s var(--ease-out); }
+.logo-card--color img { filter: none; opacity: 1; }
 @keyframes marquee { to { transform: translateX(calc(-50% - var(--gap) / 2)); } }
 @media (prefers-reduced-motion: reduce) { .marquee__track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } .marquee__group[aria-hidden] { display: none; } .marquee { mask-image: none; } }
 
@@ -669,7 +716,12 @@ html:has(dialog[open]) { overflow: hidden; }
    ========================================================================== */
 html.motion [data-reveal]:not([data-revealed]) { opacity: 0; }
 html.motion [data-reveal='up']:not([data-revealed]) { transform: translateY(28px); }
-html.motion [data-reveal='mask']:not([data-revealed]) { opacity: 1; clip-path: inset(0 0 100% 0); }
+/* The mask's hidden state has no visible area, but its outline still spans the whole element
+   (a zero-width spike down the left edge). Chrome's IntersectionObserver measures a target
+   through its own clip-path: an inset() collapsed to the top edge meant the reveal fired only
+   while that edge was on screen, so a jump past it (scroll restoration, an anchor link, a fast
+   flick) left the element blank for good. Keep in step with MASK_HIDDEN in motion.ts. */
+html.motion [data-reveal='mask']:not([data-revealed]) { opacity: 1; clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%, 0% 100%, 0% 0%); }
 html.motion [data-reveal-group]:not([data-revealed]) > * { opacity: 0; transform: translateY(24px); }
 html.motion [data-split]:not([data-revealed]) { opacity: 0; }
 /* Each word rises inside a mask. The mask is padded past the word's box (and the padding
