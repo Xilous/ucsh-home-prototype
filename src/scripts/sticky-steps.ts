@@ -38,8 +38,11 @@ export function initStickySteps(root: HTMLElement) {
 
   steps[0]?.setAttribute('aria-current', 'step');
   frames[0]?.setAttribute('data-active', '');
-  // A step becomes current when it crosses the middle band of the viewport.
-  steps.forEach((step, i) => inView(step, () => activate(i), { margin: '-45% 0px -45% 0px' }));
+  // A step becomes current whenever it crosses the middle band of the viewport, in either
+  // direction. inView stops watching an element after its first entry unless the callback
+  // returns a function, so it returns one: without it, scrolling back up changed nothing and
+  // the frame stayed on the last image.
+  steps.forEach((step, i) => inView(step, () => { activate(i); return () => {}; }, { margin: '-45% 0px -45% 0px' }));
 
   if (bar && list) {
     scopeMotion(() => {

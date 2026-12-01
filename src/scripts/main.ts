@@ -1,12 +1,15 @@
 /**
  * Entry point for every page. Page-specific modules load only where their markup exists.
  */
+import { initLoader } from './loader';
 import { initMotion } from './motion';
 import { initNav } from './nav';
 import { initDialogs, openDialog } from './dialogs';
 import { initSearch } from './search';
 import { initForms } from './forms';
 
+// First, so it measures the first screen and starts waiting before anything else runs.
+initLoader();
 initMotion();
 initNav();
 initDialogs();

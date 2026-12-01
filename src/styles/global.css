@@ -672,13 +672,35 @@ html.motion [data-reveal='up']:not([data-revealed]) { transform: translateY(28px
 html.motion [data-reveal='mask']:not([data-revealed]) { opacity: 1; clip-path: inset(0 0 100% 0); }
 html.motion [data-reveal-group]:not([data-revealed]) > * { opacity: 0; transform: translateY(24px); }
 html.motion [data-split]:not([data-revealed]) { opacity: 0; }
-.split-w { display: inline-block; overflow: hidden; vertical-align: top; padding-block: 0.04em 0.12em; margin-block: -0.04em -0.12em; }
+/* Each word rises inside a mask. The mask is padded past the word's box (and the padding
+   cancelled with negative margins, so spacing is unchanged) to leave room for descenders and
+   italic overhang; once the words settle, motion.ts sets data-settled and the mask lets go. */
+.split-w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.04em 0.1em 0.14em; margin: -0.04em -0.1em -0.14em; }
 .split-w > span { display: inline-block; }
-html.motion [data-split][data-revealed] .split-w > span { transform: translateY(110%); }
+[data-settled] .split-w { overflow: visible; }
+html.motion [data-split][data-revealed]:not([data-settled]) .split-w > span { transform: translateY(120%); }
 html.motion-fallback [data-reveal], html.motion-fallback [data-reveal-group] > *, html.motion-fallback [data-split], html.motion-fallback .split-w > span { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+html.motion-fallback .split-w { overflow: visible; }
 
-/* Cross-document view transitions between pages (progressive). */
-@view-transition { navigation: auto; }
+/* Loading overlay (src/scripts/loader.ts). Exists only when motion runs; the fallback class
+   (script failed or too slow) removes it with everything else that hides content. */
+.loader { display: none; }
+html.motion .loader { display: block; position: fixed; inset: 0; z-index: 2147483647; }
+html.motion-fallback .loader { display: none; }
+.loader__door { position: absolute; inset: 0; background: var(--ink); }
+.loader__seam {
+  position: absolute; top: 0; bottom: 0; left: calc(50% - 1px); width: 2px;
+  background: linear-gradient(to bottom, transparent, var(--brass) 22%, var(--brass) 78%, transparent);
+  box-shadow: 0 0 22px 1px rgb(199 163 108 / 0.4);
+  transform: scaleY(0);
+  /* A sign of life before the script arrives; loader.ts takes over from wherever this is. */
+  animation: loader-seam 1.6s var(--ease-out) 0.12s both;
+}
+@keyframes loader-seam { to { transform: scaleY(0.24); } }
+
+/* Cross-document view transitions between pages (progressive). The opt-in itself,
+   @view-transition, is inline in the Base layout's head: Chrome reads it before an uncached
+   stylesheet like this one arrives, and cancels the transition if it is not there yet. */
 ::view-transition-old(root) { animation: 0.35s var(--ease-out) both vt-out; }
 ::view-transition-new(root) { animation: 0.5s var(--ease-out) both vt-in; }
 @keyframes vt-out { to { opacity: 0; } }
@@ -686,7 +708,7 @@ html.motion-fallback [data-reveal], html.motion-fallback [data-reveal-group] > *
 @media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
 
 @media print {
-  .site-header, .site-footer, .ask-expert, .search-band, [data-chat-widget] { display: none !important; }
+  .loader, .site-header, .site-footer, .ask-expert, .search-band, [data-chat-widget] { display: none !important; }
   .page-hero { color: var(--ink); background: none; padding-top: 0; }
   .page-hero::after, .page-hero__media { display: none; }
 }

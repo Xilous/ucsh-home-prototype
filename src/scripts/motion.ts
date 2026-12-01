@@ -6,14 +6,17 @@
  * runs when the visitor has no reduced-motion preference, and Motion restores inline styles
  * if that preference changes mid-visit. The header logic runs either way because it carries
  * state (solid background), not decoration.
+ *
+ * Entrance animations wait for the loading overlay (loader.ts) to open, so the ones in the
+ * first screen play where the visitor can see them rather than underneath it.
  */
-import { animate, inView, scroll, stagger, press, scopeMotion } from 'motion';
+import { animate, inView, scroll, stagger, press, scopeMotion, type MotionScope } from 'motion';
+import { revealed } from './loader';
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
-declare global {
-  interface Window { __motionFallback?: number }
-}
+/** How far below its mask a split word starts. Clears the mask's bottom padding at any line height. */
+const SPLIT_FROM = 'translateY(120%)';
 
 /** Wraps each word of an element's text in masks so lines can rise into place. */
 function splitWords(el: HTMLElement): HTMLElement[] {
@@ -44,7 +47,30 @@ function splitWords(el: HTMLElement): HTMLElement[] {
   return words;
 }
 
-function initReveals() {
+/** Splits every [data-split] headline once and puts its words in their hidden start state. */
+function splitHeadlines() {
+  return Array.from(document.querySelectorAll<HTMLElement>('[data-split]')).map((el) => {
+    // Setup runs again if the motion preference changes back; a headline is split only once.
+    const words = el.querySelector('.split-w')
+      ? Array.from(el.querySelectorAll<HTMLElement>('.split-w > span'))
+      : splitWords(el);
+    // The hidden start state comes from CSS (html.motion [data-split][data-revealed]).
+    el.setAttribute('data-revealed', '');
+    return { el, words };
+  });
+}
+
+function initReveals(scope: MotionScope) {
+  // Split now, while the overlay still covers the page, so nothing reflows once it opens.
+  const headlines = splitHeadlines();
+  revealed.then(scope.bind(() => {
+    if (scope.state !== 'active') return;
+    initEntrances(headlines);
+    initCounters();
+  }));
+}
+
+function initEntrances(headlines: { el: HTMLElement; words: HTMLElement[] }[]) {
   inView('[data-reveal]', (el) => {
     const node = el as HTMLElement;
     const delay = Number(node.dataset.delay || 0);
@@ -65,12 +91,12 @@ function initReveals() {
     node.setAttribute('data-revealed', '');
   }, { margin: '0px 0px -8% 0px' });
 
-  for (const el of Array.from(document.querySelectorAll<HTMLElement>('[data-split]'))) {
-    const words = splitWords(el);
-    // The hidden start state comes from CSS (html.motion [data-split][data-revealed]).
-    el.setAttribute('data-revealed', '');
+  for (const { el, words } of headlines) {
     inView(el, () => {
-      animate(words, { transform: ['translateY(110%)', 'translateY(0%)'] }, { duration: 1, ease: EASE, delay: stagger(0.045, { startDelay: Number(el.dataset.delay || 0) }) });
+      animate(words, { transform: [SPLIT_FROM, 'translateY(0%)'] }, { duration: 1, ease: EASE, delay: stagger(0.045, { startDelay: Number(el.dataset.delay || 0) }) })
+        // Once the words have risen, drop the masks: italics and swashes reach past a word's
+        // box, and a mask left in place would keep cropping them.
+        .then(() => el.setAttribute('data-settled', ''));
     });
   }
 }
@@ -133,7 +159,6 @@ function initHeader() {
 }
 
 export function initMotion() {
-  if (window.__motionFallback) window.clearTimeout(window.__motionFallback);
   // If the visitor turns on reduced motion mid-visit, Motion cancels the scope below and
   // restores inline styles; dropping the class makes sure nothing stays in a hidden start state.
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -141,10 +166,9 @@ export function initMotion() {
     if (reduce.matches) document.documentElement.classList.replace('motion', 'motion-fallback');
   });
   initHeader();
-  scopeMotion(() => {
-    initReveals();
+  scopeMotion((scope) => {
+    initReveals(scope);
     initParallax();
-    initCounters();
     initPress();
   }, { matchMedia: 'motion' });
 }

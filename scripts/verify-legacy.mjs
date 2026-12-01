@@ -162,6 +162,7 @@ const features = [
   ['/contact-us/', /id="inline-HV4DlxQKJ0jV32K7zaxt"[\s\S]*api\.ucsh\.ca\/js\/form_embed\.js/, 'contact form embedded with the LeadConnector resizer'],
   ['/residential-hardware/', /data-brand-explorer[\s\S]*data-filter="cabinet-hardware"/, 'brand explorer with category filters'],
   ['/home/security/', /data-expand-panels[\s\S]*data-sticky-steps/, 'security panels and scroll story'],
+  ['/home/about/', /<body[^>]*>\s*(?:<!--[\s\S]*?-->\s*)?<div class="loader" data-loader[\s\S]*data-loader-seam/, 'loading overlay painted first'],
   ['/residential-hardware/', /matterport\.com\/show\/\?m=BSvKuQdYTek/, 'Matterport showroom tour'],
   ['/residential-hardware/videos/', /<video[\s\S]*MampM_S21E02/, 'featured video'],
   ['/holidaygiveaway/', /name="heard_about"[\s\S]*name="describes_you"[\s\S]*name="renovation_soon"[\s\S]*name="timeframe"[\s\S]*name="would_refer"/, 'holiday survey (legacy Gravity Form 3)'],

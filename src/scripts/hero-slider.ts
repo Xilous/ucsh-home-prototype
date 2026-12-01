@@ -6,6 +6,7 @@
  */
 import { animate, inView, stagger, type AnimationPlaybackControls } from 'motion';
 import { EASE } from './motion';
+import { revealed } from './loader';
 
 const DURATION = 7;
 
@@ -37,13 +38,14 @@ export function initHeroSlider(root: HTMLElement) {
     if (userPaused || holds.size) timer.pause();
   };
 
-  const enter = (slide: HTMLElement) => {
+  /** `first`: the page's opening slide, revealed by the loading overlay, so no wipe of its own. */
+  const enter = (slide: HTMLElement, first = false) => {
     const img = slide.querySelector('img');
     const media = slide.querySelector<HTMLElement>('.hero-slide__media');
     const lines = slide.querySelectorAll<HTMLElement>('.line > span');
     const fades = slide.querySelectorAll<HTMLElement>('[data-slide-fade]');
     if (reduce) return;
-    if (media) animate(media, { clipPath: ['inset(0 0 0 100%)', 'inset(0 0 0 0%)'] }, { duration: 1.2, ease: EASE });
+    if (media && !first) animate(media, { clipPath: ['inset(0 0 0 100%)', 'inset(0 0 0 0%)'] }, { duration: 1.2, ease: EASE });
     if (img) animate(img, { transform: ['scale(1.18)', 'scale(1.04)'] }, { duration: DURATION + 1.5, ease: [0.16, 1, 0.3, 1] });
     animate(Array.from(lines), { transform: ['translateY(110%)', 'translateY(0%)'] }, { duration: 1.05, ease: EASE, delay: stagger(0.09, { startDelay: 0.35 }) });
     animate(Array.from(fades), { opacity: [0, 1], transform: ['translateY(14px)', 'translateY(0px)'] }, { duration: 0.8, ease: EASE, delay: stagger(0.08, { startDelay: 0.55 }) });
@@ -114,6 +116,10 @@ export function initHeroSlider(root: HTMLElement) {
   });
 
   slides.forEach((s, i) => { if (i !== 0) { s.setAttribute('aria-hidden', 'true'); s.inert = true; } });
-  enter(slides[0]);
-  runTimer();
+  // The first slide's entrance and its seven seconds start when the page is uncovered.
+  // (An arrow key pressed while the page was still covered may already have moved it on.)
+  revealed.then(() => {
+    enter(slides[index], true);
+    if (!timer) runTimer();
+  });
 }
