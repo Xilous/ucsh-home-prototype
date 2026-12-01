@@ -124,8 +124,16 @@ export const integrations = {
     widgetId: '699cc4a43303b6dbc3f22c68',
     locationId: 'ZI2Zyc9hGHwrfpUFKcOW',
   },
-  /** The LeadConnector form embedded on the contact page. */
+  /**
+   * The LeadConnector form on the contact page, embedded the official way (as the legacy site
+   * did): an inline-<formId> iframe plus form_embed.js, which sizes the iframe to the form so
+   * there is no inner scrollbar. Its look is set by the custom CSS in docs/leadconnector-form.css,
+   * pasted into the form's styles in LeadConnector.
+   */
   contactForm: 'https://api.ucsh.ca/widget/form/HV4DlxQKJ0jV32K7zaxt',
+  contactFormId: 'HV4DlxQKJ0jV32K7zaxt',
+  contactFormName: 'Website Form',
+  contactFormEmbedScript: 'https://api.ucsh.ca/js/form_embed.js',
   showroomTour: 'https://my.matterport.com/show/?m=BSvKuQdYTek',
   /** Streams from the legacy media library; the TV segment is not copied into this repository. */
   featuredVideo: {

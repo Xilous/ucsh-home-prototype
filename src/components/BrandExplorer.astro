@@ -1,0 +1,65 @@
+---
+/**
+ * Brands we carry: every supplier, filterable by the hardware categories it appears in.
+ * Filtering re-flows the grid with Motion's animateLayout and slides the active filter's
+ * pill between buttons as a shared layout element (src/scripts/brand-explorer.ts).
+ * Each card shows what the brand is known for and reveals one of its products on hover.
+ */
+import Media from './Media.astro';
+import Icon from './Icon.astro';
+import brandData from '../data/brands.json';
+import hardware from '../data/hardware.json';
+import { href } from '../lib/url';
+
+const ORDER = ['doors', 'cabinet-hardware', 'door-accessories', 'deadbolts-and-levers', 'bathroom-accessories', 'outdoor', 'miscellaneous'];
+const categories = ORDER.map((slug) => hardware.categories.find((c) => c.slug === slug)!);
+
+type Card = { key: string; name: string; logo: string; href: string; external: boolean; cats: string[]; knownFor: string[]; preview: string | null };
+const cards: Card[] = [
+  ...brandData.brands.filter((b) => b.logo).map((b) => {
+    const offers = hardware.offerings.filter((o) => o.brand === b.slug);
+    return {
+      key: b.slug,
+      name: b.name,
+      logo: b.logo!,
+      href: href(b.path),
+      external: false,
+      cats: [...new Set(offers.map((o) => o.category))],
+      knownFor: [...new Set(offers.map((o) => o.itemTypeLabel))].slice(0, 3),
+      preview: offers[0]?.image ?? b.images?.[0]?.src ?? null,
+    };
+  }),
+  ...brandData.externalBrands.map((b) => ({ key: b.name.toLowerCase(), name: b.name, logo: b.logo, href: b.website, external: true, cats: [], knownFor: [], preview: null })),
+].sort((a, b) => a.name.localeCompare(b.name));
+const count = (slug: string) => cards.filter((c) => c.cats.includes(slug)).length;
+---
+<div class="brand-explorer" data-brand-explorer>
+  <div class="brand-filter" role="group" aria-label="Filter brands by category">
+    <button class="brand-filter__btn" type="button" data-filter="all" aria-pressed="true">
+      <span class="brand-filter__label">All brands <b>{cards.length}</b></span>
+      <span class="brand-filter__pill" data-layout-id="brand-pill" aria-hidden="true"></span>
+    </button>
+    {categories.map((c) => count(c.slug) > 0 && (
+      <button class="brand-filter__btn" type="button" data-filter={c.slug} aria-pressed="false">
+        <span class="brand-filter__label">{c.navLabel} <b>{count(c.slug)}</b></span>
+      </button>
+    ))}
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-brand-status></p>
+  <ul class="brand-grid" data-brand-grid>
+    {cards.map((c) => (
+      <li class="brand-card" data-layout data-cats={c.cats.join(' ')}>
+        <a href={c.href} target={c.external ? '_blank' : undefined} rel={c.external ? 'noopener' : undefined} aria-label={`${c.name}${c.knownFor.length ? ', known for ' + c.knownFor.join(', ') : ''}`}>
+          <span class="brand-card__stage">
+            <span class="brand-card__logo"><Media src={c.logo} alt="" sizes="220px" max={480} /></span>
+            {c.preview && <span class="brand-card__preview"><Media src={c.preview} alt="" sizes="(min-width: 1100px) 20vw, 45vw" max={960} /></span>}
+          </span>
+          <span class="brand-card__meta">
+            <span class="brand-card__name">{c.name} <Icon name={c.external ? 'arrow-up-right' : 'arrow'} /></span>
+            <span class="brand-card__known">{c.knownFor.length ? c.knownFor.join(' · ') : c.external ? 'Visit supplier' : 'Featured supplier'}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>

@@ -7,37 +7,80 @@ import { company, integrations, locations } from '../config/site';
 import heroes from '../data/heroes.json';
 
 const tel = (p: string) => `tel:+1${p.replace(/\D/g, '')}`;
+const byId = (id: string) => locations.find((l) => l.id === id)!;
+const lines = [
+  { label: 'Residential showroom', phone: byId('leaside').phone },
+  { label: 'Commercial head office', phone: byId('head-office').phone },
+  { label: 'Security · Lock & Safe', phone: byId('lock-and-safe').phone },
+];
+const steps = [
+  { title: 'Tell us what you need', text: 'Commercial or residential, sales, service, security or installation: point us in the right direction.' },
+  { title: 'A specialist replies within 24 hours', text: 'An Upper Canada Specialty Hardware representative will respond to you within 24 hours.' },
+  { title: 'We take it from there', text: 'Consultation, supply, installation and service of doors, hardware and security solutions.' },
+];
+const formId = integrations.contactFormId;
 ---
 <Base>
   <PageHero title="Connect with Canada’s hardware experts" eyebrow="Contact us" lede="Please take a moment to fill out the form below and an Upper Canada Specialty Hardware representative will respond to you within 24 hours." image={(heroes as Record<string, string>)['/contact-us/'] || '/2021/05/show-room.jpg'} crumbs={[{ label: 'Contact Us' }]} short />
 
-  <section class="section" id="get-in-touch">
-    <div class="container" style="display:grid;gap:clamp(32px,5vw,72px);grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start">
-      <div class="stack" style="--stack:18px">
-        <span class="eyebrow" data-reveal="up" data-inquiry-label>Get in touch</span>
-        <h2 class="h2" data-split>How can we help?</h2>
-        <div class="card" style="padding:clamp(8px,1.5vw,16px)" data-reveal="up">
+  <section class="contact-stage section" id="get-in-touch">
+    <div class="container contact-stage__grid">
+      <aside class="contact-stage__aside">
+        <figure class="contact-stage__photo" data-reveal="mask">
+          <Media src="/2025/05/interior-designer.jpg" alt="An Upper Canada Specialty Hardware specialist walking a client through cabinet pulls in a finished kitchen" sizes="(min-width: 1000px) 38vw, 100vw" priority />
+          <figcaption>Consultation is where every project starts.</figcaption>
+        </figure>
+        <div class="contact-stage__promise" data-reveal="up">
+          <span class="eyebrow">What happens next</span>
+          <ol class="contact-steps">
+            {steps.map((s, i) => (
+              <li>
+                <span class="contact-steps__n">{String(i + 1).padStart(2, '0')}</span>
+                <div><strong>{s.title}</strong><p>{s.text}</p></div>
+              </li>
+            ))}
+          </ol>
+          <div class="contact-lines">
+            <span class="eyebrow">Prefer to talk?</span>
+            <ul>
+              {lines.map((l) => <li><span>{l.label}</span><a href={tel(l.phone)}>{l.phone}</a></li>)}
+              <li><span>Email</span><a href={`mailto:${company.emails.general}`}>{company.emails.general}</a></li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+
+      <div class="contact-stage__form" data-reveal="up" data-delay="0.1">
+        <header class="contact-stage__head">
+          <span class="eyebrow" data-inquiry-label>Get in touch</span>
+          <h2 class="h2">How can we help?</h2>
+          <p class="muted">A few quick questions so the right specialist answers. Fields marked * are required.</p>
+        </header>
+        <div class="contact-stage__frame">
           <iframe
-            id="contact-form"
             src={integrations.contactForm}
-            data-base-src={integrations.contactForm}
-            title="Contact form"
-            loading="lazy"
-            style="width:100%;min-height:780px;border:0;border-radius:2px;background:var(--white)"
+            id={`inline-${formId}`}
+            data-layout="{'id':'INLINE'}"
+            data-trigger-type="alwaysShow"
+            data-trigger-value=""
+            data-activation-type="alwaysActivated"
+            data-activation-value=""
+            data-deactivation-type="neverDeactivate"
+            data-deactivation-value=""
+            data-form-name={integrations.contactFormName}
+            data-height="1065"
+            data-layout-iframe-id={`inline-${formId}`}
+            data-form-id={formId}
+            title={integrations.contactFormName}
+            loading="eager"
+            style="width:100%;height:1065px;border:none;border-radius:3px;background:transparent"
           ></iframe>
         </div>
-        <p class="form-note" data-reveal="up">Prefer email? Write to <a href={`mailto:${company.emails.general}`}>{company.emails.general}</a>. Careers: <a href={`mailto:${company.emails.careers}`}>{company.emails.careers}</a>.</p>
-      </div>
-      <div class="stack" style="--stack:20px;position:sticky;top:calc(var(--header-h) + 24px)">
-        <div class="media-frame" style="aspect-ratio:1" data-reveal="mask"><Media src="/2021/08/contact-us-UCSH.jpg" alt="Contact us UCSH" sizes="(min-width: 900px) 40vw, 100vw" /></div>
-        <div class="card stack" style="--stack:10px" data-reveal="up">
-          <span class="eyebrow">Head office</span>
-          <p>{company.legalName}<br />{locations[1].address?.join(', ')}</p>
-          <p><a class="link" href={tel(locations[1].phone)}><Icon name="phone" /> {locations[1].phone}</a></p>
-        </div>
+        <p class="form-note" style="margin-top:14px">Careers: <a href={`mailto:${company.emails.careers}`}>{company.emails.careers}</a></p>
       </div>
     </div>
   </section>
+  <script is:inline src={integrations.contactFormEmbedScript} async></script>
 
   <section class="section on-paper-2" id="locations">
     <div class="container">
@@ -64,19 +107,42 @@ const tel = (p: string) => `tel:+1${p.replace(/\D/g, '')}`;
   </section>
 
   <script>
-    // Legacy links pass ?inquiry=service (and now residential, commercial, security).
-    // Show the context and forward it to the form, which can map it to a field.
+    // Legacy links pass ?inquiry=service (and now residential, commercial, security):
+    // the form's heading reflects what the visitor came to ask about.
     const inquiry = new URLSearchParams(location.search).get('inquiry');
     const labels: Record<string, string> = { service: 'Request a service call', residential: 'For your home', commercial: 'For your business', security: 'Security consultation' };
-    if (inquiry) {
-      const label = document.querySelector('[data-inquiry-label]');
-      if (label && labels[inquiry]) label.textContent = labels[inquiry];
-      const frame = document.getElementById('contact-form') as HTMLIFrameElement | null;
-      if (frame) {
-        const url = new URL(frame.dataset.baseSrc!);
-        url.searchParams.set('inquiry', inquiry);
-        frame.src = url.href;
-      }
-    }
+    const label = document.querySelector('[data-inquiry-label]');
+    if (inquiry && label && labels[inquiry]) label.textContent = labels[inquiry];
   </script>
 </Base>
+
+<style>
+  .contact-stage { padding-top: clamp(48px, 6vw, 88px); }
+  .contact-stage__grid { display: grid; gap: clamp(32px, 5vw, 72px); grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: start; }
+  @media (max-width: 1000px) { .contact-stage__grid { grid-template-columns: 1fr; } .contact-stage__form { order: -1; } }
+  .contact-stage__aside { position: sticky; top: calc(var(--header-h) + 24px); display: grid; gap: 0; border-radius: 6px; overflow: hidden; background: var(--ink); color: var(--white); }
+  @media (max-width: 1000px) { .contact-stage__aside { position: static; } }
+  .contact-stage__photo { position: relative; aspect-ratio: 16 / 11; overflow: hidden; }
+  .contact-stage__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 38% center; }
+  .contact-stage__photo figcaption { position: absolute; left: 20px; bottom: 16px; right: 20px; font-family: var(--font-display); font-style: italic; font-size: 1.05rem; color: var(--white); text-shadow: 0 1px 12px rgb(0 0 0 / 0.6); }
+  .contact-stage__photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(14 14 13 / 0.7), transparent 45%); }
+  .contact-stage__photo figcaption { z-index: 1; }
+  .contact-stage__promise { display: grid; gap: 24px; padding: clamp(24px, 3vw, 36px); }
+  .contact-steps { list-style: none; padding: 0; display: grid; gap: 18px; }
+  .contact-steps li { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; }
+  .contact-steps__n { font-family: var(--font-display); font-size: 1.6rem; line-height: 1; color: var(--brass); }
+  .contact-steps strong { display: block; font-weight: 600; margin-bottom: 4px; }
+  .contact-steps p { font-size: 0.92rem; color: rgb(255 253 249 / 0.68); }
+  .contact-lines { display: grid; gap: 12px; padding-top: 20px; border-top: 1px solid var(--line-dark); }
+  .contact-lines ul { list-style: none; padding: 0; display: grid; gap: 8px; font-size: 0.92rem; }
+  .contact-lines li { display: flex; justify-content: space-between; gap: 16px; }
+  .contact-lines span { color: rgb(255 253 249 / 0.6); }
+  .contact-lines a { color: var(--brass-bright); text-decoration: none; }
+  .contact-lines a:hover { text-decoration: underline; }
+  /* Pure white to match the embedded form's own background, so the iframe has no visible edge. */
+  .contact-stage__form { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: clamp(24px, 3.5vw, 48px); box-shadow: 0 30px 80px -50px rgb(14 14 13 / 0.45); }
+  .contact-stage__head { display: grid; gap: 12px; margin-bottom: 18px; }
+  .contact-stage__head .h2 { font-size: var(--step-3); }
+  .contact-stage__frame { margin-inline: -8px; }
+  .contact-stage__frame iframe { display: block; min-height: 640px; }
+</style>

@@ -19,6 +19,15 @@ if (slider) import('./hero-slider').then((m) => m.initHeroSlider(slider));
 const finder = document.querySelector<HTMLElement>('[data-hardware-filter]');
 if (finder) import('./hardware-filter').then((m) => m.initHardwareFilter(finder));
 
+const explorer = document.querySelector<HTMLElement>('[data-brand-explorer]');
+if (explorer) import('./brand-explorer').then((m) => m.initBrandExplorer(explorer));
+
+const steps = document.querySelectorAll<HTMLElement>('[data-sticky-steps]');
+if (steps.length) import('./sticky-steps').then((m) => steps.forEach((s) => m.initStickySteps(s)));
+
+const panels = document.querySelectorAll<HTMLElement>('[data-expand-panels]');
+if (panels.length) import('./expand-panels').then((m) => panels.forEach((p) => m.initExpandPanels(p)));
+
 const galleries = document.querySelectorAll<HTMLElement>('[data-lightbox]');
 if (galleries.length) import('./lightbox').then((m) => galleries.forEach((g) => m.initLightbox(g)));
 

@@ -8,16 +8,12 @@ import Icon from '../../components/Icon.astro';
 import Dialog from '../../components/Dialog.astro';
 import SearchBand from '../../components/SearchBand.astro';
 import AskExpert from '../../components/AskExpert.astro';
+import BrandExplorer from '../../components/BrandExplorer.astro';
 import { href } from '../../lib/url';
 import { integrations, locations } from '../../config/site';
 import heroes from '../../data/heroes.json';
-import brandData from '../../data/brands.json';
 
 const showroom = locations.find((l) => l.id === 'leaside')!;
-const wall = [
-  ...brandData.brands.filter((b) => b.logo).map((b) => ({ name: b.name, logo: b.logo!, href: href(b.path), external: false })),
-  ...brandData.externalBrands.map((b) => ({ name: b.name, logo: b.logo, href: b.website, external: true })),
-].sort((a, b) => a.name.localeCompare(b.name));
 ---
 <Base>
   <PageHero
@@ -50,16 +46,8 @@ const wall = [
 
   <section class="section" id="brands">
     <div class="container">
-      <SectionHead eyebrow="Featured suppliers" title="Brands we carry" split lede="Explore each supplier’s story, then visit the showroom to see and feel the finishes in person." />
-      <ul class="grid" style="--min:170px;--grid-gap:12px;list-style:none;padding:0" data-reveal-group data-stagger="0.03">
-        {wall.map((b) => (
-          <li>
-            <a class="card brand-cell" href={b.href} target={b.external ? '_blank' : undefined} rel={b.external ? 'noopener' : undefined} aria-label={b.name} style="display:grid;place-items:center;aspect-ratio:3/2;padding:22px;text-decoration:none">
-              <Media src={b.logo} alt="" sizes="170px" max={480} style="max-height:60px;width:auto;object-fit:contain" />
-            </a>
-          </li>
-        ))}
-      </ul>
+      <SectionHead eyebrow="Featured suppliers" title="Brands we carry" split lede="Filter by what you’re shopping for, hover a brand to see its hardware, then visit the showroom to see and feel the finishes in person." />
+      <div data-reveal="up"><BrandExplorer /></div>
     </div>
   </section>
 

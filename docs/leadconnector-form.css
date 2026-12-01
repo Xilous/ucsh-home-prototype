@@ -1,0 +1,160 @@
+/*
+ * UCSH website contact form theme for LeadConnector.
+ * Paste into: Sites → Forms → "Website Form" → Styles → Custom CSS, then save.
+ * Matches the site's design system (Inter, ink #0e0e0d, brass #c7a36c, paper #f6f2ea).
+ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+#_builder-form {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+  color: #0e0e0d !important;
+  background: transparent !important;
+  max-width: none !important;
+  padding: 4px 2px 8px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.ghl-form-wrap { background: transparent !important; }
+/* The fields column is a wrapping flex row with a fixed height; wrapped lines stretch
+   to fill it and pad every field with empty space. One column, natural height. */
+#_builder-form .fields-container { flex-wrap: nowrap !important; height: auto !important; min-height: 0 !important; }
+#_builder-form .form-builder--item { margin-bottom: 8px !important; }
+#_builder-form a { color: #7a5c2e !important; }
+
+/* Labels: small uppercase captions, brass asterisk. Some fields (email, phone) render
+   their label without the field-label class, so both forms are covered. */
+#_builder-form .field-label,
+#_builder-form .form-builder--item > label {
+  display: block !important;
+  margin-bottom: 10px !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  color: #6b655b !important;
+}
+#_builder-form .field-label span { color: #9a7640 !important; }
+
+/* Text, email, phone, message and dropdowns */
+#_builder-form .form-control,
+#_builder-form .multiselect__tags,
+#_builder-form textarea {
+  min-height: 52px !important;
+  padding: 14px 16px !important;
+  font-family: inherit !important;
+  font-size: 16px !important;
+  color: #0e0e0d !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(14, 14, 13, 0.22) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+#_builder-form textarea,
+#_builder-form .text-area-element { min-height: 140px !important; }
+#_builder-form .form-control:hover,
+#_builder-form .multiselect__tags:hover,
+#_builder-form textarea:hover { border-color: rgba(14, 14, 13, 0.45) !important; }
+#_builder-form .form-control:focus,
+#_builder-form textarea:focus,
+#_builder-form .multiselect--active .multiselect__tags {
+  outline: none !important;
+  border-color: #0e0e0d !important;
+  box-shadow: 0 0 0 3px rgba(199, 163, 108, 0.35) !important;
+}
+#_builder-form ::placeholder,
+#_builder-form .multiselect__placeholder { color: #a8a194 !important; font-size: 15px !important; }
+#_builder-form .multiselect__input { font-size: 16px !important; background: transparent !important; }
+
+/* Dropdown menus */
+#_builder-form .multiselect__content-wrapper {
+  border: 1px solid rgba(14, 14, 13, 0.22) !important;
+  border-radius: 0 0 4px 4px !important;
+  box-shadow: 0 18px 40px -18px rgba(14, 14, 13, 0.35) !important;
+}
+#_builder-form .multiselect__option { padding: 13px 16px !important; font-size: 15px !important; }
+#_builder-form .multiselect__option--highlight { background: #0e0e0d !important; color: #fffdf9 !important; }
+#_builder-form .multiselect__option--selected { background: #f6f2ea !important; color: #0e0e0d !important; font-weight: 600 !important; }
+#_builder-form .multiselect__option--highlight::after,
+#_builder-form .multiselect__option--selected::after { background: transparent !important; color: inherit !important; }
+#_builder-form .multiselect__tag { background: #c7a36c !important; color: #0e0e0d !important; border-radius: 3px !important; }
+#_builder-form .multiselect__select::before { border-color: #0e0e0d transparent transparent !important; }
+
+/* Radio and checkbox choices become cards, laid out in a responsive grid.
+   Only the direct parent of the options is a grid; outer wrappers are left alone. */
+#_builder-form div:has(> .option-radio),
+#_builder-form div:has(> .option-checkbox),
+#_builder-form div:has(> div > .standard-checkbox-container) {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important;
+  gap: 10px !important;
+}
+#_builder-form .option-radio, #_builder-form .option-checkbox { display: block !important; width: auto !important; margin: 0 !important; }
+#_builder-form .standard-radio-container,
+#_builder-form .standard-checkbox-container {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-height: 54px !important;
+  margin: 0 !important;
+  padding: 12px 16px !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(14, 14, 13, 0.22) !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
+  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease !important;
+}
+#_builder-form .standard-radio-container:hover,
+#_builder-form .standard-checkbox-container:hover { border-color: #0e0e0d !important; }
+#_builder-form .standard-radio-container:has(input:checked),
+#_builder-form .standard-checkbox-container:has(input:checked) {
+  background: #0e0e0d !important;
+  border-color: #0e0e0d !important;
+  color: #fffdf9 !important;
+}
+#_builder-form .standard-radio-container label,
+#_builder-form .standard-checkbox-container label {
+  flex: 1 !important;
+  margin: 0 !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  color: inherit !important;
+  cursor: pointer !important;
+}
+#_builder-form input[type='radio'],
+#_builder-form input[type='checkbox'] {
+  width: 18px !important;
+  height: 18px !important;
+  margin: 0 !important;
+  accent-color: #c7a36c !important;
+  cursor: pointer !important;
+}
+
+/* Submit */
+#_builder-form .form-builder--btn-submit .btn,
+#_builder-form button.button-element {
+  width: 100% !important;
+  min-height: 58px !important;
+  margin-top: 6px !important;
+  font-family: inherit !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  color: #fffdf9 !important;
+  background: #0e0e0d !important;
+  border: 1px solid #0e0e0d !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease !important;
+}
+#_builder-form .form-builder--btn-submit .btn:hover,
+#_builder-form button.button-element:hover {
+  color: #0e0e0d !important;
+  background: #c7a36c !important;
+  border-color: #c7a36c !important;
+}
+
+#_builder-form .captcha-container { margin: 6px 0 4px !important; }
+#_builder-form .captcha-container .field-label { margin-bottom: 8px !important; }

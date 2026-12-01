@@ -52,6 +52,8 @@ Fixed along the way: legacy links to `/residential-hardware/hardware/ewis-dolin/
 
 ## Forms
 
+**Contact form (LeadConnector).** It stays the company's LeadConnector form: it is protected by Cloudflare Turnstile, whose tokens are bound to the form's own domain, so a form on this site could not submit to the CRM. It is embedded the official way (as on the legacy site), with `form_embed.js` sizing the iframe to the form so there is no inner scrollbar. Its look comes from `docs/leadconnector-form.css`: in LeadConnector, open Sites → Forms → "Website Form" → Styles → Custom CSS, paste the file, and save. That restyles the live form to match the site (labels, inputs, option cards, button) and also removes the empty space the builder's layout leaves between fields. Nothing on this site has to change.
+
 The Product Info Request and the holiday survey POST to `PUBLIC_FORM_ENDPOINT` when it is set at build time (a CRM inbound webhook, Formspree, a serverless function; see `.env.example`). Without one, they open a pre-filled email to generalmail@ucsh.com, so they work on any static host. The contact form is the company's LeadConnector form and needs nothing.
 
 ## Where things live
@@ -80,6 +82,9 @@ All decorative animation is set up in `src/scripts/motion.ts` inside one `scopeM
 
 - `data-reveal="up"` or `data-reveal="mask"` (curtain plus image settle), `data-reveal-group` (staggered children), `data-split` (headline words rise from a mask), `data-parallax="12"` (scroll-linked with `scroll()`, hardware-accelerated where ScrollTimeline is supported), `data-count="1987"` (counts up in view)
 - The project rail (`src/scripts/project-rail.ts`) follows Motion's scroll-pinning pattern: a tall runway, a sticky viewport and a scroll-linked transform move the projects sideways as the page scrolls, with each image drifting while its own panel crosses the screen. It runs from 900px up without a reduced-motion preference, in its own `scopeMotion`; otherwise it is a stacked list
+- The brand explorer (`src/scripts/brand-explorer.ts`) filters suppliers with `animateLayout`: leaving brands fade, the grid re-flows on a spring, and the filter pill moves as a shared `data-layout-id` element
+- The Security page uses expanding panels (`src/scripts/expand-panels.ts`, a spring on `flex-grow`) and a sticky scroll story (`src/scripts/sticky-steps.ts`: `inView` picks the current step, its image wipes in with a clip-path, `scroll()` fills the progress rail)
+- The home slideshow does not pause on hover (the hero fills the screen); it pauses on its pause button, with keyboard focus inside, off-screen and in a background tab
 - Springs for tactile presses and dialogs; eased tweens with no overshoot elsewhere, which suits a serious trade brand
 - Native `<dialog>` for every popup, so the browser handles the focus trap, Escape and the top layer
 

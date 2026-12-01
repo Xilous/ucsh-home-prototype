@@ -2,12 +2,50 @@
 import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
 import SectionHead from '../../../components/SectionHead.astro';
-import Tile from '../../../components/Tile.astro';
 import Media from '../../../components/Media.astro';
 import Icon from '../../../components/Icon.astro';
 import AskExpert from '../../../components/AskExpert.astro';
 import { href } from '../../../lib/url';
 import heroes from '../../../data/heroes.json';
+import security from '../../../data/security.json';
+
+const titles = (slug: keyof typeof security) => security[slug].groups.flatMap((g) => g.items.map((i) => i.title));
+const panels = [
+  {
+    n: '01', title: 'Services', href: '/home/security/services/', image: '/2021/08/security-installations-5.jpg', alt: 'A secured staff-only door with a card reader',
+    text: 'We are passionate about offering consultative services that meet every customer’s unique needs.',
+    items: titles('services'),
+  },
+  {
+    n: '02', title: 'Products', href: '/home/security/products/', image: '/2021/02/second_slide_bg.jpg', alt: 'An access card held to a keypad reader',
+    text: 'Door hardware, security hardware and electronic security, supplied, installed and serviced by our specialists.',
+    items: security.products.groups.map((g) => g.title!).filter(Boolean),
+  },
+  {
+    n: '03', title: 'Industries', href: '/home/security/industries/', image: '/2021/06/access-maintenance-1.jpg', alt: 'An automatic door vestibule in a commercial lobby',
+    text: 'Trusted services for a broad range of customers, from residential and commercial to municipal and institutional.',
+    items: titles('industries'),
+  },
+];
+
+const steps = [
+  {
+    phase: 'Assess', title: 'Safety & security consulting', image: '/2021/02/security.jpg', href: '/home/security/services/#safety_security_consulting',
+    text: 'We look at all the likely means of entry into your premises and offer suggestions to reduce the likelihood of a break-in. We can also help you meet fire and building code compliance to alleviate any possible exposure to liability.',
+  },
+  {
+    phase: 'Design', title: 'Access control & video', image: '/2021/08/smart-card.jpg', href: '/home/security/services/#access_control_systems',
+    text: 'We provide access control systems that are flexible and scalable to fit any facility, and interior, exterior, infrared and PTZ cameras, integrated with your security and automation systems or as a stand-alone package.',
+  },
+  {
+    phase: 'Install', title: 'Lock installation & service', image: '/2021/08/security-installations-3.jpg', href: '/home/security/services/#lock_installation_service',
+    text: 'We install, repair, replace and re-key locks and deadbolts. Our service technicians always ensure manufacturer instructions and templates are closely followed, so there is never a warranty issue with a supplier.',
+  },
+  {
+    phase: 'Maintain', title: 'Preventative maintenance', image: '/2021/02/maintance.jpg', href: '/home/security/preventative-maintenance-programs/',
+    text: 'Our preventative program includes inspecting, adjusting and lubricating all components of the door system, and reporting on any problems or deficiencies that may require extra attention.',
+  },
+];
 
 const brands = [
   { name: 'Bosch', logo: '/2021/02/Bosch.png' },
@@ -30,10 +68,56 @@ const brands = [
 
   <section class="section">
     <div class="container">
-      <div class="grid" style="--min:300px" data-reveal-group>
-        <Tile variant="overlay" title="Services" meta="CCTV · consulting · access control" href="/home/security/services/" image="/2021/02/services.jpg" alt="Security services" index="01" />
-        <Tile variant="overlay" title="Products" meta="Door · security · electronic" href="/home/security/products/" image="/2021/02/camera.jpg" alt="Security surveillance camera system" index="02" />
-        <Tile variant="overlay" title="Industries" meta="Commercial · institutional · residential" href="/home/security/industries/" image="/2025/04/industries.jpg" alt="Industries" index="03" />
+      <SectionHead eyebrow="What we do" title="Protection, from the door up" split lede="Explore our security services, the products we supply and install, and the industries we protect." />
+      <div class="xpanels" data-expand-panels data-reveal="up">
+        {panels.map((p) => (
+          <a class="xpanel" href={href(p.href)} data-panel>
+            <Media src={p.image} alt={p.alt} sizes="(min-width: 900px) 60vw, 100vw" max={1600} />
+            <span class="xpanel__shade" aria-hidden="true"></span>
+            <span class="xpanel__index">{p.n}</span>
+            <span class="xpanel__body">
+              <span class="xpanel__title">{p.title}</span>
+              <span class="xpanel__more">
+                <span class="xpanel__text">{p.text}</span>
+                <span class="xpanel__chips">{p.items.slice(0, 6).map((i) => <span>{i}</span>)}</span>
+                <span class="link">Explore {p.title.toLowerCase()} <Icon name="arrow" class="arrow" /></span>
+              </span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-dark steps" data-sticky-steps aria-labelledby="steps-title">
+    <div class="container steps__grid">
+      <div class="steps__aside">
+        <header class="stack" style="--stack:16px">
+          <span class="eyebrow" data-reveal="up">How we secure a building</span>
+          <h2 class="h2" id="steps-title" data-split>Assess. Design. Install. Maintain.</h2>
+        </header>
+        <div class="steps__frame" aria-hidden="true">
+          {steps.map((s, i) => (
+            <figure class="steps__media" data-step-media>
+              <Media src={s.image} alt="" sizes="480px" max={960} />
+              <figcaption><span>{String(i + 1).padStart(2, '0')}</span> {s.phase}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+      <div class="steps__track">
+      <span class="steps__rail" aria-hidden="true"><i data-steps-progress></i></span>
+      <ol class="steps__list" data-steps-list>
+        {steps.map((s, i) => (
+          <li class="steps__item" data-step>
+            <span class="steps__phase"><b>{String(i + 1).padStart(2, '0')}</b> {s.phase}</span>
+            <h3 class="h3">{s.title}</h3>
+            <div class="steps__inline-media"><Media src={s.image} alt="" sizes="100vw" max={960} /></div>
+            <p>{s.text}</p>
+            <a class="link" href={href(s.href)} style="color:var(--brass)">Learn more <Icon name="arrow" class="arrow" /></a>
+          </li>
+        ))}
+      </ol>
       </div>
     </div>
   </section>
@@ -41,10 +125,14 @@ const brands = [
   <section class="section on-paper-2">
     <div class="container">
       <SectionHead eyebrow="Partners" title="The world’s best brands" split lede="We supply, install and service the names that facilities managers trust." />
-      <ul class="grid" style="--min:160px;list-style:none;padding:0" data-reveal-group>
+      <ul class="sec-brands" data-reveal-group>
         {brands.map((b) => (
-          <li class="card" style="display:grid;place-items:center;aspect-ratio:3/2;padding:24px">
-            {b.href ? <a href={href(b.href)} aria-label={b.name}><Media src={b.logo} alt={b.name} sizes="160px" max={480} style="max-height:64px;width:auto" /></a> : <Media src={b.logo} alt={b.name} sizes="160px" max={480} style="max-height:64px;width:auto" />}
+          <li>
+            {b.href ? (
+              <a class="sec-brand" href={href(b.href)} aria-label={b.name}><Media src={b.logo} alt={b.name} sizes="(min-width: 900px) 18vw, 45vw" max={480} /></a>
+            ) : (
+              <span class="sec-brand"><Media src={b.logo} alt={b.name} sizes="(min-width: 900px) 18vw, 45vw" max={480} /></span>
+            )}
           </li>
         ))}
       </ul>
@@ -65,3 +153,68 @@ const brands = [
 
   <AskExpert image="/2021/08/ask-an-expert.jpg" cta="Learn more" />
 </Base>
+
+<style>
+  /* Expanding panels: stacked by default; .is-interactive (wide, motion allowed) lays them
+     out in a row and src/scripts/expand-panels.ts springs the open one wide. */
+  .xpanels { display: grid; gap: 12px; }
+  .xpanel { position: relative; display: block; min-height: 380px; overflow: hidden; border-radius: 6px; color: var(--white); text-decoration: none; background: var(--ink-3); isolation: isolate; }
+  .xpanel :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 1.2s var(--ease-out), filter 0.8s var(--ease-out); }
+  .xpanel__shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(14 14 13 / 0.92) 0%, rgb(14 14 13 / 0.45) 55%, rgb(14 14 13 / 0.25) 100%); }
+  .xpanel__index { position: absolute; top: 22px; left: 24px; font-size: 0.74rem; letter-spacing: 0.2em; color: rgb(255 253 249 / 0.75); }
+  .xpanel__body { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 14px; padding: clamp(22px, 2.6vw, 36px); }
+  .xpanel__title { font-family: var(--font-display); font-size: var(--step-3); line-height: 1; }
+  .xpanel__more { display: grid; gap: 14px; }
+  .xpanel__text { max-width: 44ch; color: rgb(255 253 249 / 0.8); }
+  .xpanel__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .xpanel__chips span { padding: 6px 11px; border: 1px solid rgb(255 253 249 / 0.28); border-radius: 999px; font-size: 0.78rem; white-space: nowrap; }
+  .xpanel .link { color: var(--brass-bright); justify-self: start; }
+  .xpanels.is-interactive { display: flex; height: min(68vh, 620px); }
+  .xpanels.is-interactive .xpanel { flex: 1 1 0; min-width: 0; min-height: 0; }
+  /* Collapsed panels keep their title at the bottom: the extra content sits in a grid row
+     that animates from 0fr to 1fr when the panel opens. */
+  .xpanels.is-interactive .xpanel__body { grid-template-rows: auto 0fr; gap: 0; transition: grid-template-rows 0.55s var(--ease-out); }
+  .xpanels.is-interactive .xpanel[data-open] .xpanel__body { grid-template-rows: auto 1fr; }
+  .xpanels.is-interactive .xpanel__more { min-height: 0; overflow: hidden; padding-top: 14px; opacity: 0; transition: opacity 0.35s var(--ease-out); pointer-events: none; }
+  .xpanels.is-interactive .xpanel[data-open] .xpanel__more { opacity: 1; transition-delay: 0.15s; pointer-events: auto; }
+  .xpanels.is-interactive .xpanel:not([data-open]) :global(img) { filter: saturate(0.3) brightness(0.8); transform: scale(1.06); }
+  .xpanels.is-interactive .xpanel:not([data-open]) .xpanel__title { font-size: var(--step-2); }
+  .xpanels.is-interactive .xpanel__more { width: min(44vw, 520px); }
+
+  /* Sticky steps */
+  .steps__grid { display: grid; gap: clamp(32px, 6vw, 96px); grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: start; }
+  .steps__aside { position: sticky; top: calc(var(--header-h) + 32px); display: grid; gap: clamp(24px, 3vw, 40px); }
+  .steps__frame { position: relative; width: min(100%, 480px); aspect-ratio: 1; border-radius: 6px; overflow: hidden; background: var(--ink-3); }
+  .steps__media { position: absolute; inset: 0; margin: 0; }
+  .steps__media:not([data-active]) { visibility: hidden; }
+  .steps__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .steps__media figcaption { position: absolute; left: 18px; bottom: 16px; padding: 8px 12px; border-radius: 3px; background: rgb(14 14 13 / 0.7); font-size: 0.74rem; letter-spacing: 0.18em; text-transform: uppercase; }
+  .steps__media figcaption span { color: var(--brass); margin-right: 6px; }
+  .steps__track { position: relative; }
+  .steps__list { list-style: none; margin: 0; padding: 8vh 0 16vh 36px; display: grid; gap: clamp(64px, 18vh, 200px); }
+  .steps__rail { position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--line-dark); }
+  .steps__rail i { position: absolute; inset: 0; background: var(--brass); transform-origin: top; transform: scaleY(0); }
+  .steps__item { display: grid; gap: 14px; max-width: 520px; opacity: 0.4; transition: opacity 0.5s var(--ease-out); }
+  .steps__item[aria-current='step'] { opacity: 1; }
+  .steps__item p { color: rgb(255 253 249 / 0.75); }
+  .steps__phase { font-size: 0.74rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--stone-light); }
+  .steps__phase b { color: var(--brass); font-weight: 600; margin-right: 6px; }
+  .steps__inline-media { display: none; }
+  @media (max-width: 900px) {
+    .steps__grid { grid-template-columns: 1fr; }
+    .steps__aside { position: static; }
+    .steps__frame { display: none; }
+    .steps__list { padding: 0 0 0 28px; gap: 56px; }
+    .steps__item { opacity: 1; }
+    .steps__inline-media { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 4px; }
+    .steps__inline-media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  /* Partner logos: big, on paper, grey until hovered */
+  .sec-brands { list-style: none; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
+  .sec-brand { display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 6px; background: var(--white); border: 1px solid var(--line); transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out), border-color 0.4s; }
+  /* The source logos are squares with the mark across the middle: cover-crop to the mark. */
+  .sec-brand :global(img) { width: 100%; height: 100%; object-fit: cover; transform: scale(0.94); filter: grayscale(1) contrast(1.05); opacity: 0.85; transition: filter 0.5s, opacity 0.5s, transform 0.7s var(--ease-out); mix-blend-mode: multiply; }
+  a.sec-brand:hover, .sec-brand:hover { transform: translateY(-4px); box-shadow: 0 26px 50px -30px rgb(14 14 13 / 0.5); border-color: var(--line-strong); }
+  .sec-brand:hover :global(img) { filter: none; opacity: 1; transform: scale(1); }
+</style>

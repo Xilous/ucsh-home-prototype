@@ -1,7 +1,7 @@
 /**
  * Home hero: the legacy three-slide carousel, rebuilt.
  *  - autoplay with a visible progress bar per slide and a pause button (WCAG 2.2.2)
- *  - pauses while hovered, focused, off-screen or in a background tab
+ *  - pauses on its pause button, with keyboard focus inside, off-screen or in a background tab
  *  - arrow keys and swipe; no autoplay under prefers-reduced-motion
  */
 import { animate, inView, stagger, type AnimationPlaybackControls } from 'motion';
@@ -89,10 +89,13 @@ export function initHeroSlider(root: HTMLElement) {
     pauseBtn.querySelector('[data-icon-play]')?.toggleAttribute('hidden', !userPaused);
     hold('user', false);
   });
-  root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold('hover', true); });
-  root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hold('hover', false); });
-  root.addEventListener('focusin', () => hold('focus', true));
+  // No pause on hover: the hero fills the first screen, so the pointer is nearly always over
+  // it and the slideshow would never advance. Keyboard focus inside it does pause it (a
+  // keyboard user is reading or about to activate a slide); a mouse click on a slide button
+  // leaves focus there but is not :focus-visible, so it does not.
+  root.addEventListener('focusin', (e) => { if ((e.target as HTMLElement).matches(':focus-visible')) hold('focus', true); });
   root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node)) hold('focus', false); });
+  root.addEventListener('pointerdown', () => hold('focus', false));
   root.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
