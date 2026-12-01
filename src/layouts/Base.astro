@@ -27,6 +27,8 @@ const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, 
 const legacy = (seoData as Record<string, { title: string; description: string }>)[path];
 const { title = legacy?.title || company.name, description = legacy?.description || '', image, hero = true, noindex = false, jsonLd, type = 'website' } = Astro.props;
 const canonical = new URL(href(path), Astro.site).href;
+// Prototype deployments set PUBLIC_NOINDEX=true so they never compete with ucsh.com in search.
+const siteNoindex = import.meta.env.PUBLIC_NOINDEX === 'true';
 const og = mediaUrl(image || '/2021/02/first_slide_bg.jpg', 1600);
 const ogAbs = og ? new URL(og, Astro.site).href : undefined;
 const favicon = mediaUrl(company.favicon, 480);
@@ -58,6 +60,7 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
+    {siteNoindex && !noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={company.name} />
     <meta property="og:title" content={title} />

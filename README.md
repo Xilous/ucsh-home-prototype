@@ -1,4 +1,4 @@
-# UCSH Reimagined
+# UCSH Home Prototype
 
 A re-envisioned marketing site for Upper Canada Specialty Hardware, rebuilt from the legacy WordPress + Divi site at ucsh.com. Every legacy URL, page and feature is carried over; the design, motion, performance and structure are new.
 
@@ -84,4 +84,12 @@ All decorative animation is set up in `src/scripts/motion.ts` inside one `scopeM
 
 ## Deployment
 
-`.github/workflows/deploy.yml` builds, runs the parity check and deploys to GitHub Pages on every push to `main`; pull requests build and verify only. Pages sets `SITE_URL` and `BASE_PATH`, so the same build serves from `https://<user>.github.io/<repo>/` or from a domain root.
+The prototype runs on Railway at **https://home.ucsh.cloud** (project `ucsh-home-prototype`, service `site`), deployed on every push to `main`.
+
+- `Dockerfile` builds the site, runs `npm run verify` (a failing parity check fails the deploy), and serves `dist/` with Caddy on port 8080.
+- `Caddyfile` serves directory URLs with trailing slashes like the legacy site, returns the site's 404 page for unknown paths, and caches fingerprinted assets for a year.
+- Railway variables: `SITE_URL=https://home.ucsh.cloud`, `PUBLIC_NOINDEX=true` (keeps the prototype out of search results so it never competes with ucsh.com), `PORT=8080`, and optionally `PUBLIC_FORM_ENDPOINT`.
+- DNS: `home.ucsh.cloud` is a CNAME at Name.com to the target Railway shows for the custom domain.
+- `.github/workflows/ci.yml` builds and verifies every pull request and every push to `main`.
+
+`SITE_URL` and `BASE_PATH` also let the same build serve from a sub-path (for example a GitHub Pages project site) or, without `PUBLIC_NOINDEX`, from ucsh.com itself.

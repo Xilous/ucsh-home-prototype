@@ -64,5 +64,9 @@ fs.writeFileSync(
   path.join(dist, 'sitemap_index.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`,
 );
-fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${siteRoot.replace(/\/$/, '')}/sitemap_index.xml\n`);
+// A prototype deployment (PUBLIC_NOINDEX=true) asks crawlers to stay away entirely.
+const robots = process.env.PUBLIC_NOINDEX === 'true'
+  ? 'User-agent: *\nDisallow: /\n'
+  : `User-agent: *\nAllow: /\n\nSitemap: ${siteRoot.replace(/\/$/, '')}/sitemap_index.xml\n`;
+fs.writeFileSync(path.join(dist, 'robots.txt'), robots);
 console.log(`postbuild: ${docs.length} pages indexed, ${urls.length} in sitemap, search index ${(fs.statSync(path.join(dist, 'search-index.json')).size / 1024).toFixed(0)} KB`);
