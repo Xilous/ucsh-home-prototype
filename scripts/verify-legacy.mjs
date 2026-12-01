@@ -72,12 +72,33 @@ const security = JSON.parse(fs.readFileSync(path.join(root, 'src/data/security.j
 const popupPage = {};
 for (const [slug, pg] of Object.entries(security)) for (const g of pg.groups) for (const it of g.items) popupPage[it.id] = `/home/security/${slug}/`;
 
+// Static hosts are case-sensitive (a Windows build directory is not). A URL that only
+// differs in case, such as the legacy link /residential-hardware/hardware/Deltana/, is
+// served the 404 page, whose script redirects to the lowercase path. Count it as resolved
+// only when the built 404 page really carries that recovery.
+const notFound = fs.existsSync(path.join(dist, '404.html')) ? fs.readFileSync(path.join(dist, '404.html'), 'utf8') : '';
+const recoversCase = /toLowerCase\(\)/.test(notFound);
+/** True when every segment of the path exists with exactly this case (as on Linux). */
+const caseExact = (p) => {
+  let dir = dist;
+  for (const seg of decodeURIComponent(unbase(p).split('#')[0].split('?')[0]).split('/').filter(Boolean)) {
+    if (!fs.existsSync(dir) || !fs.readdirSync(dir).includes(seg)) return false;
+    dir = path.join(dir, seg);
+  }
+  return true;
+};
+const resolveLegacy = (p) => {
+  if (caseExact(p)) return resolve(p);
+  const lower = p.toLowerCase();
+  return recoversCase && lower !== p && caseExact(lower) ? resolve(lower) : null;
+};
+
 let legacyOk = 0;
 for (const u of [...legacyUrls].sort()) {
   let [p, frag] = u.split('#');
   if (p === '/' && frag && popupPage[frag]) p = popupPage[frag];
   p = BASE + p;
-  const target = resolve(p);
+  const target = resolveLegacy(p);
   if (!target) { fail(`legacy URL does not resolve: ${u}`); continue; }
   const id = frag?.replace(/\/$/, '');
   if (id && !new RegExp(`id="${id}"|data-dialog-hash="${id}"`).test(target.html)) { fail(`legacy anchor missing: ${u} (on ${target.path})`); continue; }
