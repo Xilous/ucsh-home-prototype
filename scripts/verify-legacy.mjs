@@ -169,6 +169,14 @@ const features = [
   ['/home/about/', /\/files\/2023\/11\/FSC-Certificate\.pdf/, 'FSC certificate download'],
   ['/residential-hardware/hardware/warehouse-inventory-sale/', /CLA 1050 SN[\s\S]*EMT 86369/, 'warehouse sale catalogue'],
   ['/search/', /data-search-page/, 'search results page'],
+  // As on the legacy site, each top-level menu label opens its section's landing page.
+  ['/', /<a class="primary-nav__link" href="[^"]*\/home\/about\/"/, 'About menu label links to its landing page'],
+  ['/', /<a class="primary-nav__link" href="[^"]*\/home\/commercial\/"/, 'Commercial menu label links to its landing page'],
+  ['/', /<a class="primary-nav__link" href="[^"]*\/residential-hardware\/"/, 'Residential menu label links to its landing page'],
+  ['/', /<a class="primary-nav__link" href="[^"]*\/home\/security\/"/, 'Security menu label links to its landing page'],
+  // Projects are browsed in one continuous rail, never split across pages.
+  ['/case_study_category/commercial/', /data-rail[\s\S]*id="project-8"/, 'every commercial project in one projects rail'],
+  ['/home/commercial/', /data-rail[\s\S]*id="project-8"/, 'featured projects rail on the Commercial page'],
   ['/sitemap/', /Site Map/, 'HTML site map'],
 ];
 for (const [p, re, what] of features) has(p, re, what);

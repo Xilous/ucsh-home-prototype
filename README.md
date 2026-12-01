@@ -24,7 +24,7 @@ Node 22.23 or newer. The WebP images in `public/media` are committed; `npm run m
 | --- | --- |
 | Every page URL, including `/home/…` paths | Same URLs (`trailingSlash: always`) |
 | WordPress redirects (`/home/residential/*`, `/home/contact-us/`, `/home/about/careers/`, slug typos) | Static redirect pages that keep `?query` and `#anchor` (`src/pages/[...legacy].astro`); the 404 page also recovers mixed-case and unlisted `/home/residential/…` paths |
-| Primary menu with Residential mega menu and section anchors (`#entry-sets`, `#knobs-pulls`…) | Mega menus for every division, built from the catalogue data; every legacy anchor exists on its page |
+| Primary menu with Residential mega menu and section anchors (`#entry-sets`, `#knobs-pulls`…) | Each label still goes to its landing page; mega menus for every division (on hover, or from the chevron) are built from the catalogue data, and every legacy anchor exists on its page |
 | Divi hero slider (3 slides) | Motion carousel with progress bars, pause, keys, swipe, and no autoplay under reduced motion |
 | Site search (Ivory Search, `/?s=`) | Header search (⌘K, Ctrl+K or /) and `/search/`, from an index of every built page; `/?s=` forwards |
 | "What can we help you find?" search forms | Search band component feeding site search |
@@ -42,7 +42,7 @@ Node 22.23 or newer. The WebP images in `public/media` are committed; `npm run m
 | Featured video (ICO segment) | Native player streaming from the legacy media library |
 | Project galleries | Galleries with a full-screen lightbox (keys and swipe) |
 | Blog: index, categories, authors, pagination (`/blogs/page/2/`) | Same URLs; 33 posts with FAQ accordions, tables and images |
-| Case studies and case study categories (with `page/2`) | Same URLs; each case study also shows its project photos |
+| Case studies and case study categories (with `page/2`) | Same URLs; a category shows every project in one scroll-pinned rail (`page/2/` lands on project 7), and each case study also shows its project photos |
 | FSC certificate PDF, policies, sitemap (`/sitemap_index.xml`) | All kept; plus an HTML site map at `/sitemap/` |
 | Yoast titles and descriptions | Kept per page (`src/data/seo.json`), plus Organization, BreadcrumbList, BlogPosting and Product schema |
 
@@ -79,6 +79,7 @@ Images are referenced by their legacy uploads path (for example `/2021/02/res.jp
 All decorative animation is set up in `src/scripts/motion.ts` inside one `scopeMotion(…, { matchMedia: 'motion' })`, so it only runs without a reduced-motion preference, and Motion restores inline styles if that preference changes. Content is only hidden for an entrance when the `motion` class is on `<html>`, set by an inline script that also un-hides everything after 3.2 s if the motion script never runs.
 
 - `data-reveal="up"` or `data-reveal="mask"` (curtain plus image settle), `data-reveal-group` (staggered children), `data-split` (headline words rise from a mask), `data-parallax="12"` (scroll-linked with `scroll()`, hardware-accelerated where ScrollTimeline is supported), `data-count="1987"` (counts up in view)
+- The project rail (`src/scripts/project-rail.ts`) follows Motion's scroll-pinning pattern: a tall runway, a sticky viewport and a scroll-linked transform move the projects sideways as the page scrolls, with each image drifting while its own panel crosses the screen. It runs from 900px up without a reduced-motion preference, in its own `scopeMotion`; otherwise it is a stacked list
 - Springs for tactile presses and dialogs; eased tweens with no overshoot elsewhere, which suits a serious trade brand
 - Native `<dialog>` for every popup, so the browser handles the focus trap, Escape and the top layer
 

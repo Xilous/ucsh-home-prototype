@@ -1,0 +1,96 @@
+---
+/**
+ * Browse a set of case studies as one continuous scroll. On wide screens without a
+ * reduced-motion preference the section pins and vertical scrolling travels sideways through
+ * the projects (src/scripts/project-rail.ts, built on Motion's scroll-pinning pattern);
+ * everywhere else the same markup is a stacked list.
+ */
+import type { CollectionEntry } from 'astro:content';
+import Media from './Media.astro';
+import Icon from './Icon.astro';
+import { href } from '../lib/url';
+import categories from '../data/case-study-categories.json';
+
+interface Props {
+  projects: CollectionEntry<'caseStudies'>[];
+  eyebrow: string;
+  title: string;
+  lede?: string;
+  /** Hide category labels that would only repeat the page's own category. */
+  hideCategory?: string;
+}
+const { projects, eyebrow, title, lede, hideCategory } = Astro.props;
+const cats = categories as Record<string, { label: string }>;
+const pad = (n: number) => String(n).padStart(2, '0');
+const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&#8217;/g, '’').trim();
+
+/** "Architect", "Contractor", "Developer" credits from the case study's opening lines. */
+const creditsOf = (body = '') => {
+  const out: { role: string; value: string }[] = [];
+  for (const m of body.matchAll(/<strong>\s*(Architects?|Contractor|Developer)\s*:?\s*<\/strong>\s*:?\s*([^<]+)/g)) {
+    const value = decode(m[2]);
+    if (value && !out.some((c) => c.role.startsWith(m[1].replace(/s$/, '')))) out.push({ role: m[1].replace(/s$/, ''), value });
+  }
+  return out.slice(0, 3);
+};
+const items = projects.map((p) => ({
+  href: href(`/case_studies/${p.id}/`),
+  title: p.data.title,
+  image: p.data.image,
+  teaser: p.data.teaser || p.data.description,
+  credits: creditsOf(p.body),
+  labels: p.data.categories.filter((c) => c !== hideCategory).map((c) => cats[c]?.label).filter(Boolean),
+}));
+---
+<section class="rail" data-rail aria-label={title}>
+  <div class="rail__runway" data-rail-runway>
+    <div class="rail__viewport">
+      <header class="container rail__head">
+        <div class="stack" style="--stack:14px">
+          <span class="eyebrow" data-reveal="up">{eyebrow}</span>
+          <h2 class="h2" data-split>{title}</h2>
+          {lede && <p class="lede" data-reveal="up">{lede}</p>}
+        </div>
+        <div class="rail__meter" aria-hidden="true">
+          <span class="rail__count"><b data-rail-count>01</b> / {pad(items.length)}</span>
+          <span class="rail__bar"><i data-rail-progress></i></span>
+          <span class="rail__hint">Scroll to browse</span>
+        </div>
+      </header>
+      <ol class="rail__track" data-rail-track>
+        {items.map((p, i) => (
+          <li class="rail__panel" id={`project-${i + 1}`} data-rail-panel data-rail-project>
+            <a class="rail__media" href={p.href} tabindex="-1" aria-hidden="true">
+              <Media src={p.image} alt="" sizes="(min-width: 900px) 46vw, 100vw" max={1600} />
+            </a>
+            <div class="rail__body">
+              <span class="rail__index" aria-hidden="true">{pad(i + 1)}</span>
+              {p.labels.length > 0 && <p class="rail__labels">{p.labels.join(' · ')}</p>}
+              <h3 class:list={['rail__title', { 'rail__title--long': p.title.length > 44 }]}><a href={p.href}>{p.title}</a></h3>
+              {p.credits.length > 0 && (
+                <dl class="rail__credits">
+                  {p.credits.map((c) => (<><dt>{c.role}</dt><dd>{c.value}</dd></>))}
+                </dl>
+              )}
+              {p.teaser && <p class="rail__teaser">{p.teaser}</p>}
+              <a class="link rail__cta" href={p.href}>Read the case study <Icon name="arrow" class="arrow" /></a>
+            </div>
+          </li>
+        ))}
+        <li class="rail__panel rail__panel--end" data-rail-panel>
+          <div class="stack" style="--stack:20px">
+            <span class="eyebrow">Your project next</span>
+            <p class="rail__title">Have a building that needs to open right?</p>
+            <p class="rail__teaser">Specification, scheduling, supply, installation and security, from one partner.</p>
+            <div><a class="btn btn--brass" href={href('/contact-us/?inquiry=commercial')}>Start a project <Icon name="arrow" class="arrow" /></a></div>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initProjectRail } from '../scripts/project-rail';
+  for (const rail of Array.from(document.querySelectorAll<HTMLElement>('[data-rail]'))) initProjectRail(rail);
+</script>

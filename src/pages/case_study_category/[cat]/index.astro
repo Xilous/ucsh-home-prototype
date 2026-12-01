@@ -1,0 +1,43 @@
+---
+/**
+ * Case study categories: every project in the category on one page, browsed with the
+ * project rail. The legacy /page/2/ URL redirects to #project-7 (see [...legacy].astro).
+ */
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import ProjectRail from '../../../components/ProjectRail.astro';
+import AskExpert from '../../../components/AskExpert.astro';
+import { allCaseStudies } from '../../../lib/content';
+import { href } from '../../../lib/url';
+import categories from '../../../data/case-study-categories.json';
+
+export function getStaticPaths() {
+  return Object.keys(categories).map((cat) => ({ params: { cat } }));
+}
+const { cat } = Astro.params;
+const c = (categories as Record<string, { label: string; seo: { title: string; description: string } | null }>)[cat];
+const all = await allCaseStudies();
+const projects = all.filter((p) => p.data.categories.includes(cat as never));
+const counts = Object.fromEntries(Object.keys(categories).map((k) => [k, all.filter((p) => p.data.categories.includes(k as never)).length]));
+const ledes: Record<string, string> = {
+  commercial: 'Transit, government, healthcare, education and mixed-use landmarks across Ontario: hardware specified, scheduled, supplied and installed.',
+  'commercial-mixed-use': 'Condos, offices, retail and civic buildings under one roof, each with its own occupancy and code requirements.',
+  hospital: 'Hardware that keeps pace as hospitals evolve technologies and expand capacity.',
+  institutional: 'Government, transit and heritage projects where security and history both matter.',
+  school: 'A consistent and iron-tight hardware footprint for school boards.',
+  'inspiring-interiors': 'Residences and interiors by the designers we’re proud to work with.',
+};
+---
+<Base title={c.seo?.title} description={c.seo?.description}>
+  <PageHero title={c.label} eyebrow="Featured projects" lede={ledes[cat]} image={projects[0]?.data.image} crumbs={[{ label: 'Projects' }, { label: c.label }]} short>
+    <nav aria-label="Project categories">
+      <ul class="chips">
+        {Object.entries(categories).map(([slug, v]) => (
+          <li style="border:0;padding:0"><a class="chip" href={href(`/case_study_category/${slug}/`)} aria-pressed={slug === cat ? 'true' : 'false'}>{v.label} <span style="opacity:.6;margin-left:6px">{counts[slug]}</span></a></li>
+        ))}
+      </ul>
+    </nav>
+  </PageHero>
+  <ProjectRail projects={projects} eyebrow={`${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`} title={c.label === 'Commercial Hardware Projects' ? 'Landmarks we helped open' : c.label} hideCategory={cat} />
+  <AskExpert />
+</Base>

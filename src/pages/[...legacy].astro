@@ -22,6 +22,9 @@ export function getStaticPaths() {
     '/residential-hardware/cabinet-hardware/': '/residential-hardware/hardware/cabinet-hardware/',
     '/residential-hardware/hardware/ewis-dolin/': '/residential-hardware/hardware/lewis-dolin/',
     '/brand/lewis-dolin/': '/residential-hardware/hardware/lewis-dolin/',
+    // Category pages show every project on one page now; the legacy second page
+    // (projects 7 onward at six per page) lands on project 7 in the rail.
+    '/case_study_category/commercial/page/2/': '/case_study_category/commercial/#project-7',
   };
   const slugs = [...hardware.categories.map((c) => c.slug), ...brandData.brands.map((b) => b.slug), 'warehouse-inventory-sale'];
   for (const s of slugs) {

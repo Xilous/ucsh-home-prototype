@@ -6,15 +6,13 @@ import Tile from '../../../components/Tile.astro';
 import Media from '../../../components/Media.astro';
 import Icon from '../../../components/Icon.astro';
 import AskExpert from '../../../components/AskExpert.astro';
+import ProjectRail from '../../../components/ProjectRail.astro';
 import { href } from '../../../lib/url';
 import { allCaseStudies } from '../../../lib/content';
 import heroes from '../../../data/heroes.json';
-import categories from '../../../data/case-study-categories.json';
 
+// allCaseStudies() returns the legacy Commercial page's order.
 const projects = (await allCaseStudies()).filter((c) => c.data.categories.includes('commercial'));
-const order = ['oc-transpo-lrt-stations', 'new-department-of-national-defence-headquarters-carling-campus-ottawa', 'maple-leaf-square-toronto', 'xyz-school-toronto', 'humber-river-hospital-toronto', 'oakville-trafalgar-memorial-hospital-oakville', 'bank-of-canada-headquarters-ottawa', 'parliament-hill-west-block-restoration-ottawa'];
-projects.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-const catLabel = (c: string) => (categories as Record<string, { label: string }>)[c]?.label ?? c;
 ---
 <Base>
   <PageHero
@@ -69,26 +67,7 @@ const catLabel = (c: string) => (categories as Record<string, { label: string }>
     </div>
   </section>
 
-  <section class="section on-paper-2">
-    <div class="container">
-      <SectionHead eyebrow="04 — Featured projects" title="Landmarks we helped open" split>
-        <a class="link" href={href('/case_study_category/commercial/')}>All commercial projects <Icon name="arrow" class="arrow" /></a>
-      </SectionHead>
-      <div class="grid" style="--min:300px;--grid-gap:48px 28px" data-reveal-group>
-        {projects.map((p) => (
-          <article class="stack" style="--stack:14px">
-            <a class="tile" href={href(`/case_studies/${p.id}/`)}>
-              <div class="tile__media" style="--ratio:4/3"><Media src={p.data.image} alt={p.data.title} sizes="(min-width: 1100px) 33vw, 100vw" max={960} /></div>
-            </a>
-            <div class="post-meta">{p.data.categories.map((c) => <a href={href(`/case_study_category/${c}/`)}>{catLabel(c)}</a>)}</div>
-            <h3 class="h4"><a href={href(`/case_studies/${p.id}/`)} style="text-decoration:none">{p.data.title}</a></h3>
-            {p.data.teaser && <p class="muted" style="font-size:.95rem">{p.data.teaser}</p>}
-            <a class="link" href={href(`/case_studies/${p.id}/`)}>See more <Icon name="arrow" class="arrow" /></a>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
+  <ProjectRail projects={projects} eyebrow="04 — Featured projects" title="Landmarks we helped open" hideCategory="commercial" />
 
   <AskExpert cta="Contact us" />
 </Base>

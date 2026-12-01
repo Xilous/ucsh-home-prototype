@@ -18,13 +18,14 @@ const socialIcon = { Facebook: 'facebook', Instagram: 'instagram', LinkedIn: 'li
     <nav class="primary-nav" aria-label="Primary">
       <ul>
         {primaryNav.map((item, i) => (
-          <li>
-            {item.columns ? (
-              <button class="primary-nav__link" type="button" aria-expanded="false" aria-controls={`mega-${i}`} data-mega-trigger aria-current={isActive(path, item.href) ? 'page' : undefined}>
-                {item.label}<Icon name="chevron" />
+          <li class="primary-nav__item">
+            {/* As on the legacy site, the label goes to the section's landing page. The menu
+                opens on hover, or from the chevron by click, tap or keyboard. */}
+            <a class="primary-nav__link" href={href(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>{item.label}</a>
+            {item.columns && (
+              <button class="primary-nav__toggle" type="button" aria-expanded="false" aria-controls={`mega-${i}`} aria-label={`${item.label} menu`} data-mega-trigger>
+                <Icon name="chevron" />
               </button>
-            ) : (
-              <a class="primary-nav__link" href={href(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>{item.label}</a>
             )}
           </li>
         ))}
@@ -47,6 +48,9 @@ const socialIcon = { Facebook: 'facebook', Instagram: 'instagram', LinkedIn: 'li
 
   {primaryNav.map((item, i) => item.columns && (
     <div class="mega" id={`mega-${i}`} hidden>
+      <div class="container mega__top">
+        <a class="mega__overview" href={href(item.href)} data-mega-item>{item.label === 'About' ? 'About UCSH' : `${item.label} overview`} <Icon name="arrow" /></a>
+      </div>
       {item.label === 'Residential' ? (
         <div class="container mega__inner mega__inner--wide">
           <div>
