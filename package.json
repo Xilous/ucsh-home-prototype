@@ -1,0 +1,24 @@
+{
+  "name": "ucsh-reimagined",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A re-envisioned marketing site for Upper Canada Specialty Hardware.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/postbuild.mjs",
+    "preview": "astro preview",
+    "astro": "astro",
+    "migrate": "node scripts/migrate-legacy.mjs",
+    "media": "node scripts/fetch-media.mjs",
+    "verify": "node scripts/verify-legacy.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/playfair-display": "^5.3.0",
+    "astro": "^7.4.14",
+    "motion": "^14.14.0",
+    "sharp": "^0.35.6"
+  }
+}

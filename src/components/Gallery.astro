@@ -1,0 +1,35 @@
+---
+/** Image grid with a full-screen lightbox (src/scripts/lightbox.ts). */
+import Media from './Media.astro';
+import Icon from './Icon.astro';
+import { resolveMedia } from '../lib/media';
+
+interface Props { id: string; images: { src: string | null; alt?: string }[]; caption?: string }
+const { id, images, caption } = Astro.props;
+const items = images.filter((i) => resolveMedia(i.src)).map((i) => ({ ...i, full: resolveMedia(i.src, 2400)! }));
+const dialogId = `lightbox-${id}`;
+---
+{items.length > 0 && (
+  <>
+    <div class="gallery" data-lightbox={dialogId} data-reveal-group data-stagger="0.04">
+      {items.map((img, i) => (
+        <button class="gallery__item" type="button" data-lightbox-item data-full={img.full.src} data-srcset={img.full.srcset} data-caption={caption} aria-label={`Open image ${i + 1} of ${items.length}${caption ? ` — ${caption}` : ''}`}>
+          <Media src={img.src} alt={img.alt || ''} sizes={i === 0 ? '(min-width: 900px) 50vw, 100vw' : '(min-width: 900px) 25vw, 50vw'} max={960} />
+        </button>
+      ))}
+    </div>
+    <dialog id={dialogId} class="dialog lightbox" aria-label="Image viewer">
+      <div class="dialog__panel">
+        <div style="display:flex;justify-content:flex-end;padding:14px">
+          <button class="dialog__close" type="button" data-dialog-close aria-label="Close" style="border-color:var(--line-dark)"><Icon name="close" /></button>
+        </div>
+        <div class="lightbox__stage">
+          <img data-lightbox-img alt="" sizes="100vw" />
+          <button class="lightbox__nav lightbox__nav--prev" type="button" data-lightbox-prev aria-label="Previous image"><Icon name="arrow-left" /></button>
+          <button class="lightbox__nav lightbox__nav--next" type="button" data-lightbox-next aria-label="Next image"><Icon name="arrow" /></button>
+        </div>
+        <p class="lightbox__caption" data-lightbox-caption aria-live="polite"></p>
+      </div>
+    </dialog>
+  </>
+)}

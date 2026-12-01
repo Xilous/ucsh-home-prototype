@@ -1,0 +1,44 @@
+{
+  "commercial": {
+    "label": "Commercial Hardware Projects",
+    "seo": {
+      "title": "Commercial Hardware Projects | UCSH",
+      "description": "Explore commercial hardware projects featuring large-scale installations built for high-traffic buildings and long-term performance."
+    }
+  },
+  "commercial-mixed-use": {
+    "label": "Commercial / Mixed Use",
+    "seo": {
+      "title": "Commercial Mixed-Use | Hardware Projects",
+      "description": "Explore commercial and mixed-use hardware projects featuring large-scale installations across high-traffic buildings and urban developments."
+    }
+  },
+  "hospital": {
+    "label": "Hospital",
+    "seo": {
+      "title": "Hospital Hardware Installation Projects | Healthcare Facilities",
+      "description": "Explore hospital hardware projects featuring durable solutions for high-traffic healthcare facilities and critical care environments."
+    }
+  },
+  "institutional": {
+    "label": "Institutional",
+    "seo": {
+      "title": "Institutional Hardware Projects | UCSH",
+      "description": "Explore institutional hardware projects across government, healthcare, and public facilities built for durability, security, and daily use."
+    }
+  },
+  "school": {
+    "label": "School",
+    "seo": {
+      "title": "School Hardware Projects | UCSH",
+      "description": "Explore school hardware projects featuring durable solutions built for high-traffic educational facilities and daily student use."
+    }
+  },
+  "inspiring-interiors": {
+    "label": "Inspiring Interiors",
+    "seo": {
+      "title": "Interior Hardware Design Projects | Inspiring Interiors",
+      "description": "Explore interior hardware design projects featuring custom solutions for modern, high-end residential and inspiring interior spaces."
+    }
+  }
+}

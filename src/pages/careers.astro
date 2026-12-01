@@ -1,0 +1,79 @@
+---
+/**
+ * Careers. Positions are listed per location from `jobs` in src/config/site.ts; each opens a
+ * detail dialog whose "Apply now" composes the same email the legacy site did:
+ * careers@ucsh.com, subject "<title> at <location>".
+ */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Dialog from '../components/Dialog.astro';
+import Icon from '../components/Icon.astro';
+import { company, jobs, locations } from '../config/site';
+
+const offices = locations.filter((l) => l.careersName);
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const apply = (title: string, location: string) => `mailto:${company.emails.careers}?subject=${encodeURIComponent(`${title} at ${location}`)}`;
+const jobLd = jobs.map((j) => ({
+  '@context': 'https://schema.org',
+  '@type': 'JobPosting',
+  title: j.title,
+  datePosted: j.datePosted,
+  employmentType: j.type,
+  description: j.description,
+  hiringOrganization: { '@type': 'Organization', name: company.legalName },
+  jobLocation: { '@type': 'Place', name: j.location },
+}));
+---
+<Base jsonLd={jobLd}>
+  <PageHero title="Join our team" eyebrow="Careers" lede="A career with Canada’s leader in hardware sales, service and support is waiting for you." image="/2021/08/careers_banner.jpg" crumbs={[{ label: 'Careers' }]} />
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head section-head--split">
+        <div class="stack" style="--stack:16px">
+          <span class="eyebrow" data-reveal="up">Career opportunities</span>
+          <h2 class="h2" data-split>Open positions by location</h2>
+        </div>
+        <p class="lede" data-reveal="up">Don’t see the right role? Send your résumé to <a href={`mailto:${company.emails.careers}`}>{company.emails.careers}</a> and we’ll keep you in mind as we grow.</p>
+      </header>
+      <div class="grid" style="--min:300px;--grid-gap:20px" data-reveal-group>
+        {offices.map((o) => {
+          const open = jobs.filter((j) => j.location === o.careersName);
+          return (
+            <article class="card stack" style="--stack:14px">
+              <span class="eyebrow">{o.division}</span>
+              <h3 class="h3" style="font-size:var(--step-1)">{o.careersName}</h3>
+              <p class="muted">{o.address?.join(', ')}</p>
+              <hr class="rule" />
+              {open.length ? (
+                <ul style="list-style:none;padding:0;display:grid;gap:8px">
+                  {open.map((j) => (
+                    <li><button class="link" type="button" data-dialog-open={`job-${slug(j.title + '-' + o.id)}`}>{j.title} · {j.type} <Icon name="plus" class="arrow" /></button></li>
+                  ))}
+                </ul>
+              ) : (
+                <p style="font-weight:600">No Positions Available</p>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  {offices.flatMap((o) => jobs.filter((j) => j.location === o.careersName).map((j) => (
+    <Dialog id={`job-${slug(j.title + '-' + o.id)}`} title={j.title} eyebrow={`${j.type} · ${j.location}`} width="720px" hash={slug(j.title)}>
+      <dl style="display:grid;grid-template-columns:auto 1fr;gap:6px 20px;margin-bottom:20px;font-size:.95rem">
+        <dt class="muted">Date posted</dt><dd>{j.datePosted}</dd>
+        <dt class="muted">Position type</dt><dd>{j.type}</dd>
+        <dt class="muted">Location</dt><dd>{j.location}</dd>
+      </dl>
+      <div class="prose" style="font-size:1rem">
+        <h3>Job description</h3><p>{j.description}</p>
+        <h3>Key responsibilities</h3><ul>{j.responsibilities.map((r) => <li>{r}</li>)}</ul>
+        <h3>Job requirements</h3><ul>{j.requirements.map((r) => <li>{r}</li>)}</ul>
+      </div>
+      <p style="margin-top:24px"><a class="btn" href={apply(j.title, j.location)}>Apply now <Icon name="mail" /></a></p>
+    </Dialog>
+  )))}
+</Base>

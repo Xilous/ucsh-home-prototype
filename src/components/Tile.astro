@@ -1,0 +1,44 @@
+---
+import Media from './Media.astro';
+import Icon from './Icon.astro';
+import { href as link, isExternal } from '../lib/url';
+
+interface Props {
+  href?: string;
+  image?: string | null;
+  alt?: string;
+  title: string;
+  meta?: string;
+  index?: string;
+  variant?: 'plain' | 'overlay';
+  ratio?: string;
+  contain?: boolean;
+  sizes?: string;
+  /** Opens a dialog instead of navigating (legacy popup tiles). */
+  dialog?: string;
+}
+const { href, image, alt = '', title, meta, index, variant = 'plain', ratio, contain = false, sizes = '(min-width: 1100px) 33vw, (min-width: 700px) 50vw, 100vw', dialog } = Astro.props;
+const Tag = dialog ? 'button' : 'a';
+const ext = href && isExternal(href);
+---
+<Tag
+  class:list={['tile', { 'tile--overlay': variant === 'overlay' }]}
+  href={dialog ? undefined : link(href)}
+  type={dialog ? 'button' : undefined}
+  data-dialog-open={dialog}
+  target={ext ? '_blank' : undefined}
+  rel={ext ? 'noopener' : undefined}
+  style={`${ratio ? `--ratio:${ratio};` : ''}text-align:left;width:100%`}
+>
+  <div class:list={['tile__media', { 'tile__media--contain': contain }]}>
+    {index && <span class="tile__index">{index}</span>}
+    <Media src={image} alt={alt} sizes={sizes} />
+  </div>
+  <div class="tile__body">
+    <div>
+      {meta && <span class="tile__meta">{meta}</span>}
+      <span class="tile__title" style="display:block">{title}</span>
+    </div>
+    <span class="tile__arrow"><Icon name={dialog ? 'plus' : ext ? 'arrow-up-right' : 'arrow'} /></span>
+  </div>
+</Tag>

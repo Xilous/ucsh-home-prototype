@@ -1,0 +1,65 @@
+---
+/**
+ * Holiday giveaway survey: the legacy Gravity Form 3, with the same questions and choices.
+ * Submissions go to PUBLIC_FORM_ENDPOINT, or by email when none is configured.
+ */
+import Base from '../layouts/Base.astro';
+import Media from '../components/Media.astro';
+import { forms } from '../config/site';
+import { href } from '../lib/url';
+
+const questions = [
+  { name: 'heard_about', label: 'How did you hear about UCSH?', required: true, choices: ['Existing Client', 'Social media', 'Website'], other: true },
+  { name: 'describes_you', label: 'What Best Describes You?', required: true, choices: ['Homeowner', 'Designer/Decorator', 'Contractor/Builder'] },
+  { name: 'renovation_soon', label: 'Are you planning a renovation soon?', required: true, choices: ['Yes', 'No'] },
+  { name: 'timeframe', label: 'If yes, what is your timeframe:', required: false, choices: ['1-3mos', '3-6mos', '6mos -1yr.'] },
+  { name: 'would_refer', label: 'Would you refer us to your Friends?', required: true, choices: ['Yes', 'No'] },
+];
+---
+<Base hero={false}>
+  <section class="section" style="padding-top:calc(var(--header-h) + clamp(40px,6vw,88px))">
+    <div class="container split" style="align-items:start">
+      <div class="stack" style="--stack:22px;position:sticky;top:calc(var(--header-h) + 32px)">
+        <Media src="/2022/02/ucsh-logo-v1-02d-1.png" alt="Upper Canada Specialty Hardware" sizes="160px" max={480} style="width:160px" />
+        <span class="eyebrow" data-reveal="up">Holiday giveaway</span>
+        <h1 class="h2" data-split>One lucky winner will receive an ICO Towel Warmer</h1>
+        <p class="lede" data-reveal="up">Valued at $590. The 24”x27” Kontour Linear Electric Towel Warmer mounts conveniently against the wall and keeps your towels warm, perfect for the cooler weather!</p>
+        <p data-reveal="up"><a class="link" href="https://icobath.com/wp-content/uploads/2023/08/Install-Guide-Kontour-K401-Plugin.pdf" target="_blank" rel="noopener">Learn more and full specifications</a></p>
+      </div>
+      <div class="card">
+        <h2 class="h3">Your feedback is important to us!</h2>
+        <p class="muted" style="margin-top:10px">We would appreciate if you would answer a short survey based on your recent experience with Upper Canada Specialty Hardware. The survey will take less than 1 minute to complete.</p>
+        <form class="form" style="margin-top:28px" data-site-form data-subject="Holiday Giveaway Survey" data-endpoint={forms.endpoint || undefined} data-fallback={forms.fallbackEmail} data-success="Thank you for your feedback, and good luck!">
+          {questions.map((q) => (
+            <fieldset class="field">
+              <legend>{q.label}{q.required && <span class="req"> (Required)</span>}</legend>
+              <div class="choices">
+                {q.choices.map((c, i) => (
+                  <label class="choice"><input type="radio" name={q.name} value={c} required={q.required && i === 0} data-label={q.label} /> {c}</label>
+                ))}
+                {q.other && <label class="choice"><input type="radio" name={q.name} value="Other" data-label={q.label} data-other /> Other</label>}
+              </div>
+              {q.other && <input class="input" name={`${q.name}_other`} placeholder="Other" data-label={`${q.label} (other)`} hidden data-other-input />}
+            </fieldset>
+          ))}
+          <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+          <p class="form-status" data-form-status role="status" hidden></p>
+          <div><button class="btn" type="submit">Submit</button></div>
+        </form>
+      </div>
+    </div>
+  </section>
+  <p class="container form-note" style="padding-bottom:32px">© {new Date().getFullYear()} Upper Canada Specialty Hardware Limited | All Rights Reserved | <a href={href('/home/privacy-policy/')}>Privacy</a></p>
+  <script>
+    // "Other" reveals a text field, as the legacy form did.
+    for (const fs of Array.from(document.querySelectorAll('fieldset'))) {
+      const other = fs.querySelector<HTMLInputElement>('[data-other-input]');
+      if (!other) continue;
+      fs.addEventListener('change', () => {
+        const on = !!fs.querySelector<HTMLInputElement>('[data-other]:checked');
+        other.hidden = !on;
+        other.required = on;
+      });
+    }
+  </script>
+</Base>

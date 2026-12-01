@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Gallery from '../../components/Gallery.astro';
+import Media from '../../components/Media.astro';
+import Icon from '../../components/Icon.astro';
+import AskExpert from '../../components/AskExpert.astro';
+import { allCaseStudies, formatDate } from '../../lib/content';
+import { transformHtml } from '../../lib/html';
+import { href } from '../../lib/url';
+import categories from '../../data/case-study-categories.json';
+import galleries from '../../data/galleries.json';
+
+export async function getStaticPaths() {
+  return (await allCaseStudies()).map((cs) => ({ params: { slug: cs.id }, props: { cs } }));
+}
+const { cs } = Astro.props;
+const d = cs.data;
+const path = `/case_studies/${cs.id}/`;
+const cats = categories as Record<string, { label: string }>;
+// Photos of the same project from the industry galleries.
+const images = Object.values(galleries).flatMap((g) => (g.projects as { caseStudy?: string; images: { src: string; alt: string }[] }[]).filter((p) => p.caseStudy === path).flatMap((p) => p.images));
+const unique = [...new Map(images.map((i) => [i.src, i])).values()];
+const primary = d.categories.find((c) => c !== 'commercial') || d.categories[0];
+const more = (await allCaseStudies()).filter((x) => x.id !== cs.id && x.data.categories.includes(primary)).slice(0, 3);
+---
+<Base title={d.seoTitle || d.title} description={d.description} image={d.image} type="article">
+  <PageHero title={d.title} eyebrow="Case study" image={d.image} crumbs={[{ label: 'Projects', href: `/case_study_category/${primary}/` }, { label: d.title }]}>
+    <div class="post-meta" style="color:rgb(255 253 249 / .7)">
+      <span>By {d.author}</span><time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
+      {d.categories.map((c) => <a href={href(`/case_study_category/${c}/`)} style="color:var(--brass)">{cats[c]?.label}</a>)}
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container--narrow prose case-study" set:html={transformHtml(cs.body ?? '')} />
+  </section>
+
+  {unique.length > 0 && (
+    <section class="section on-paper-2">
+      <div class="container">
+        <header class="section-head"><span class="eyebrow" data-reveal="up">Project gallery</span><h2 class="h2" data-split>On site</h2></header>
+        <Gallery id={cs.id} images={unique} caption={d.title} />
+      </div>
+    </section>
+  )}
+
+  {more.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <header class="section-head section-head--split">
+          <div class="stack" style="--stack:14px"><span class="eyebrow" data-reveal="up">More projects</span><h2 class="h2" data-split>{cats[primary]?.label}</h2></div>
+          <a class="link" href={href(`/case_study_category/${primary}/`)} data-reveal="up">View all <Icon name="arrow" class="arrow" /></a>
+        </header>
+        <div class="grid" style="--min:300px" data-reveal-group>
+          {more.map((m) => (
+            <a class="tile tile--overlay" href={href(`/case_studies/${m.id}/`)}>
+              <div class="tile__media"><Media src={m.data.image} alt={m.data.title} sizes="(min-width: 1100px) 33vw, 100vw" max={960} /></div>
+              <div class="tile__body"><span class="tile__title">{m.data.title}</span><span class="tile__arrow"><Icon name="arrow" /></span></div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+  <AskExpert />
+</Base>
+<style is:global>
+  .case-study > p:first-child { font-size: 1.05rem; padding: 22px 24px; background: var(--paper-2); border-left: 2px solid var(--brass); border-radius: 2px; }
+</style>

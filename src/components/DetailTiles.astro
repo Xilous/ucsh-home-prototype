@@ -1,0 +1,37 @@
+---
+/**
+ * Image tiles that open a detail dialog — the legacy Divi popups on the security pages.
+ * Each dialog keeps its legacy anchor, so /home/security/services/#access_control_systems
+ * still opens the right detail.
+ */
+import Tile from './Tile.astro';
+import Dialog from './Dialog.astro';
+import Media from './Media.astro';
+import { href } from '../lib/url';
+
+interface Item { id: string; title: string; image: string | null; alt: string; body: string[] }
+interface Props { groups: { title: string | null; items: Item[] }[]; eyebrow: string }
+const { groups, eyebrow } = Astro.props;
+---
+{groups.map((g, gi) => (
+  <div style={gi > 0 ? 'margin-top:clamp(56px,7vw,96px)' : undefined}>
+    {g.title && (
+      <div style="display:flex;align-items:baseline;gap:18px;margin-bottom:28px">
+        <span class="eyebrow"><span class="num">{String(gi + 1).padStart(2, '0')}</span></span>
+        <h2 class="h3" style="font-size:var(--step-3)" data-split>{g.title}</h2>
+      </div>
+    )}
+    <div class="grid" style="--min:260px" data-reveal-group>
+      {g.items.map((it) => (
+        <Tile title={it.title} image={it.image} alt={it.alt} dialog={`detail-${it.id}`} ratio="4 / 3" meta={eyebrow} />
+      ))}
+    </div>
+  </div>
+))}
+{groups.flatMap((g) => g.items).map((it) => (
+  <Dialog id={`detail-${it.id}`} hash={it.id} title={it.title} eyebrow={eyebrow} width="760px">
+    <div class="media-frame media-frame--wide" style="margin-bottom:22px"><Media src={it.image} alt={it.alt} sizes="760px" max={1600} /></div>
+    <div class="prose" style="font-size:1rem">{it.body.map((p) => <p>{p}</p>)}</div>
+    <p style="margin-top:24px"><a class="btn" href={href('/contact-us/')}>Consult with us</a></p>
+  </Dialog>
+))}

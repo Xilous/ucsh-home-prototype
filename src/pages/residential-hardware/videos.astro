@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import SearchBand from '../../components/SearchBand.astro';
+import AskExpert from '../../components/AskExpert.astro';
+import { integrations } from '../../config/site';
+import { mediaUrl } from '../../lib/media';
+import { href } from '../../lib/url';
+import heroes from '../../data/heroes.json';
+
+const video = integrations.featuredVideo;
+const poster = mediaUrl('/2021/07/videos2.png', 1600);
+---
+<Base>
+  <PageHero title="Tips & DIY" eyebrow="Videos" lede="Ideas and insights to elevate the appreciation you have for the hardware in your home." image={(heroes as Record<string, string>)['/residential-hardware/videos/'] || '/2021/07/videos2.png'} crumbs={[{ label: 'Residential Hardware', href: '/residential-hardware/' }, { label: 'Videos' }]} short />
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack" style="--stack:16px">
+          <span class="eyebrow" data-reveal="up">Featured segment</span>
+          <h2 class="h2" data-split>{video.title}</h2>
+        </div>
+        <p class="lede" data-reveal="up">A closer look at the ICO Bathroom Collection. Explore ICO and the rest of our bathroom fixtures below.</p>
+      </div>
+      <div class="media-frame" style="aspect-ratio:16/9;background:#000" data-reveal="mask">
+        <video controls preload="none" playsinline poster={poster ?? undefined} style="object-fit:contain">
+          <source src={video.src} type="video/mp4" />
+          <p style="padding:24px;color:#fff">Your browser can’t play this video. <a href={video.src} style="color:var(--brass)">Download it</a>.</p>
+        </video>
+      </div>
+      <div class="btn-row" style="margin-top:24px" data-reveal="up">
+        <a class="btn" href={href('/residential-hardware/hardware/ico/')}>Explore ICO <Icon name="arrow" class="arrow" /></a>
+        <a class="link" href={href('/residential-hardware/hardware/bathroom-accessories/')}>Bathroom fixtures <Icon name="arrow" class="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <SearchBand />
+  <AskExpert image="/2021/02/ask-an-expert.jpg" cta="Contact us now" />
+</Base>

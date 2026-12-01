@@ -1,0 +1,19 @@
+---
+/** Privacy, accessibility, shipping and return policies at their legacy URLs. */
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { transformHtml } from '../../lib/html';
+
+export async function getStaticPaths() {
+  const policies = await getCollection('policies');
+  return policies.map((p) => ({ params: { policy: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+---
+<Base title={p.data.seoTitle} description={p.data.description}>
+  <PageHero title={p.data.title} eyebrow="Our policy" crumbs={[{ label: p.data.title }]} short />
+  <section class="section">
+    <div class="container--narrow prose" set:html={transformHtml(p.body ?? '')} />
+  </section>
+</Base>

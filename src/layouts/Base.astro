@@ -1,0 +1,106 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/playfair-display';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import Integrations from '../components/Integrations.astro';
+import Dialog from '../components/Dialog.astro';
+import { company, notice, locations } from '../config/site';
+import { mediaUrl } from '../lib/media';
+import { href } from '../lib/url';
+import seoData from '../data/seo.json';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string | null;
+  /** The page opens on a full-bleed dark hero, so the header starts transparent. */
+  hero?: boolean;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  type?: 'website' | 'article';
+}
+
+const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
+const legacy = (seoData as Record<string, { title: string; description: string }>)[path];
+const { title = legacy?.title || company.name, description = legacy?.description || '', image, hero = true, noindex = false, jsonLd, type = 'website' } = Astro.props;
+const canonical = new URL(href(path), Astro.site).href;
+const og = mediaUrl(image || '/2021/02/first_slide_bg.jpg', 1600);
+const ogAbs = og ? new URL(og, Astro.site).href : undefined;
+const favicon = mediaUrl(company.favicon, 480);
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: company.legalName,
+  url: new URL(href('/'), Astro.site).href,
+  logo: new URL(mediaUrl(company.logo, 960) || '', Astro.site).href,
+  foundingDate: String(company.founded),
+  sameAs: company.socials.map((s) => s.href),
+  email: company.emails.general,
+  department: locations.filter((l) => l.address).map((l) => ({
+    '@type': 'LocalBusiness',
+    name: `${l.name}`,
+    telephone: l.phone,
+    address: { '@type': 'PostalAddress', streetAddress: l.address![0], addressLocality: l.address![1], addressCountry: 'CA' },
+  })),
+};
+const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+---
+<!doctype html>
+<html lang="en-CA" data-base={import.meta.env.BASE_URL}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={company.name} />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={canonical} />
+    {ogAbs && <meta property="og:image" content={ogAbs} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0e0e0d" />
+    {favicon && <link rel="icon" href={favicon} />}
+    {favicon && <link rel="apple-touch-icon" href={favicon} />}
+    <link rel="sitemap" href={href('/sitemap_index.xml')} />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+          d.classList.add('motion');
+          // If the motion script never runs, reveal everything after a moment.
+          window.__motionFallback = window.setTimeout(function () { d.classList.add('motion-fallback'); }, 3200);
+        }
+      })();
+    </script>
+    {ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
+    <slot name="head" />
+  </head>
+  <body class:list={[{ 'has-hero': hero }]}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <SearchDialog />
+    {notice.enabled && (
+      <Dialog id="site-notice" title={notice.title} eyebrow="Notice" width="520px">
+        <p>{notice.body}</p>
+        {notice.link && <p style="margin-top:18px"><a class="btn" href={href(notice.link.href)}>{notice.link.text}</a></p>}
+      </Dialog>
+    )}
+    {notice.enabled && <script is:inline define:vars={{ id: notice.id }}>document.getElementById('site-notice').dataset.noticeId = id;</script>}
+    <slot name="end" />
+    <Integrations />
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

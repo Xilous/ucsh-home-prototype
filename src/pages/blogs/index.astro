@@ -1,0 +1,6 @@
+---
+import PostList from '../../components/PostList.astro';
+import { allPosts, paginate, POSTS_PER_PAGE } from '../../lib/content';
+const pages = paginate(await allPosts(), POSTS_PER_PAGE);
+---
+<PostList posts={pages[0]} title="UCSH Hardware Blog" eyebrow="Blogs" lede="Residential door hardware tips, cabinet hardware advice and home security insights for Ontario homeowners." base="/blogs/" page={1} pages={pages.length} crumbs={[{ label: 'Blogs' }]} />

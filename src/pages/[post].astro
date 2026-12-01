@@ -1,0 +1,85 @@
+---
+/** Blog posts keep their legacy permalinks: /<slug>/. */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Media from '../components/Media.astro';
+import PostCard from '../components/PostCard.astro';
+import AskExpert from '../components/AskExpert.astro';
+import Icon from '../components/Icon.astro';
+import { allPosts, authors, formatDate, postCategories, readingTime } from '../lib/content';
+import { transformHtml } from '../lib/html';
+import { href } from '../lib/url';
+import { mediaUrl } from '../lib/media';
+import { company } from '../config/site';
+
+export async function getStaticPaths() {
+  const posts = await allPosts();
+  return posts.map((post, i) => ({ params: { post: post.id }, props: { post, newer: posts[i - 1] ?? null, older: posts[i + 1] ?? null } }));
+}
+const { post, newer, older } = Astro.props;
+const d = post.data;
+const author = authors[d.author];
+const cat = postCategories[d.categories[0]];
+const body = transformHtml(post.body ?? '');
+const related = (await allPosts()).filter((p) => p.id !== post.id && p.data.categories.some((c) => d.categories.includes(c))).slice(0, 3);
+const url = new URL(href(`/${post.id}/`), Astro.site).href;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: d.title,
+  description: d.description,
+  datePublished: d.date.toISOString(),
+  dateModified: (d.updated ?? d.date).toISOString(),
+  author: { '@type': 'Person', name: author.name },
+  publisher: { '@type': 'Organization', name: company.legalName },
+  mainEntityOfPage: url,
+  ...(d.image && mediaUrl(d.image) ? { image: new URL(mediaUrl(d.image)!, Astro.site).href } : {}),
+};
+---
+<Base title={d.seoTitle || d.title} description={d.description} image={d.image} type="article" jsonLd={ld}>
+  <div class="read-progress" aria-hidden="true"><i data-read-progress></i></div>
+  <PageHero title={d.title} eyebrow={cat?.name} crumbs={[{ label: 'Blogs', href: '/blogs/' }, { label: cat?.name || 'Article', href: cat?.path }, { label: d.title }]} short>
+    <div class="post-meta" style="color:rgb(255 253 249 / .7)">
+      <span>By <a href={href(author.path)} style="color:var(--brass)">{author.name}</a></span>
+      <time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
+      <span>{readingTime(post.body)} min read</span>
+    </div>
+  </PageHero>
+
+  <article class="section" style="padding-top:clamp(40px,5vw,72px)">
+    {d.image && (
+      <div class="container" style="max-width:1100px;margin-bottom:clamp(40px,5vw,72px)">
+        <div class="media-frame" style="aspect-ratio:16/9" data-reveal="mask"><Media src={d.image} alt={d.imageAlt} sizes="(min-width: 1100px) 1100px, 100vw" max={2400} priority /></div>
+      </div>
+    )}
+    <div class="container--narrow prose" set:html={body} />
+    <div class="container--narrow" style="margin-top:56px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:28px">
+      {newer ? <a class="link" href={href(`/${newer.id}/`)}><Icon name="arrow-left" /> Newer: {newer.data.title}</a> : <span />}
+      {older && <a class="link" href={href(`/${older.id}/`)} style="text-align:right">Older: {older.data.title} <Icon name="arrow" class="arrow" /></a>}
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="section on-paper-2">
+      <div class="container">
+        <header class="section-head"><span class="eyebrow" data-reveal="up">Keep reading</span><h2 class="h2" data-split>More on {cat?.name.toLowerCase()}</h2></header>
+        <div class="grid" style="--min:300px;--grid-gap:48px 28px" data-reveal-group>{related.map((p) => <PostCard post={p} />)}</div>
+      </div>
+    </section>
+  )}
+  <AskExpert />
+
+  <style>
+    .read-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 70; pointer-events: none; }
+    .read-progress i { display: block; height: 100%; background: var(--brass); transform-origin: left; transform: scaleX(0); }
+  </style>
+  <script>
+    import { animate, scroll } from 'motion';
+    const bar = document.querySelector<HTMLElement>('[data-read-progress]');
+    const article = document.querySelector<HTMLElement>('article');
+    if (bar && article) {
+      // Hardware-accelerated where ScrollTimeline is supported.
+      scroll(animate(bar, { transform: ['scaleX(0)', 'scaleX(1)'] }, { ease: 'linear' }), { target: article, offset: ['start start', 'end end'] });
+    }
+  </script>
+</Base>

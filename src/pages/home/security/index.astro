@@ -1,0 +1,67 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import SectionHead from '../../../components/SectionHead.astro';
+import Tile from '../../../components/Tile.astro';
+import Media from '../../../components/Media.astro';
+import Icon from '../../../components/Icon.astro';
+import AskExpert from '../../../components/AskExpert.astro';
+import { href } from '../../../lib/url';
+import heroes from '../../../data/heroes.json';
+
+const brands = [
+  { name: 'Bosch', logo: '/2021/02/Bosch.png' },
+  { name: 'Detex', logo: '/2021/02/Detex.png' },
+  { name: 'Master Lock', logo: '/2021/02/Masterlock.png' },
+  { name: 'Medeco', logo: '/2021/02/Medeco.png' },
+  { name: 'Emtek', logo: '/2021/08/Emtek.png', href: '/residential-hardware/hardware/emtek/' },
+];
+---
+<Base>
+  <PageHero
+    title="Unmatched peace of mind"
+    eyebrow="Security division"
+    lede="Upper Canada’s security division is among the largest commercial and residential security service providers in the nation. We design, install and maintain technology-based systems that reduce risk, increase efficiency and ensure compliance to protect end-user clients across Canada."
+    image={(heroes as Record<string, string>)['/home/security/']}
+    crumbs={[{ label: 'Security' }]}
+  >
+    <a class="btn btn--brass" href={href('/contact-us/?inquiry=security')}>Book a site survey <Icon name="arrow" class="arrow" /></a>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid" style="--min:300px" data-reveal-group>
+        <Tile variant="overlay" title="Services" meta="CCTV · consulting · access control" href="/home/security/services/" image="/2021/02/services.jpg" alt="Security services" index="01" />
+        <Tile variant="overlay" title="Products" meta="Door · security · electronic" href="/home/security/products/" image="/2021/02/camera.jpg" alt="Security surveillance camera system" index="02" />
+        <Tile variant="overlay" title="Industries" meta="Commercial · institutional · residential" href="/home/security/industries/" image="/2025/04/industries.jpg" alt="Industries" index="03" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-paper-2">
+    <div class="container">
+      <SectionHead eyebrow="Partners" title="The world’s best brands" split lede="We supply, install and service the names that facilities managers trust." />
+      <ul class="grid" style="--min:160px;list-style:none;padding:0" data-reveal-group>
+        {brands.map((b) => (
+          <li class="card" style="display:grid;place-items:center;aspect-ratio:3/2;padding:24px">
+            {b.href ? <a href={href(b.href)} aria-label={b.name}><Media src={b.logo} alt={b.name} sizes="160px" max={480} style="max-height:64px;width:auto" /></a> : <Media src={b.logo} alt={b.name} sizes="160px" max={480} style="max-height:64px;width:auto" />}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div class="stack" style="--stack:22px">
+        <span class="eyebrow" data-reveal="up">Protect your investment</span>
+        <h2 class="h2" data-split>Preventative maintenance programs</h2>
+        <p class="lede" data-reveal="up">Sign up for a preventative maintenance program and we can correct minor issues before they become major problems.</p>
+        <div data-reveal="up"><a class="btn" href={href('/home/security/preventative-maintenance-programs/')}>Learn more <Icon name="arrow" class="arrow" /></a></div>
+      </div>
+      <div class="media-frame media-frame--wide" data-reveal="mask"><Media src="/2021/06/access-maintenance-1.jpg" alt="Access maintenance" sizes="(min-width: 900px) 50vw, 100vw" /></div>
+    </div>
+  </section>
+
+  <AskExpert image="/2021/08/ask-an-expert.jpg" cta="Learn more" />
+</Base>

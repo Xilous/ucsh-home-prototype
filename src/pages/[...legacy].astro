@@ -1,0 +1,50 @@
+---
+/**
+ * Redirects for every legacy URL that moved, generated as static pages.
+ * A script carries the query string and #fragment along (a plain meta refresh would drop
+ * the fragment, breaking deep links such as /home/residential/hardware/doors/#deadbolts);
+ * the meta refresh is the no-JavaScript fallback.
+ */
+import hardware from '../data/hardware.json';
+import brandData from '../data/brands.json';
+
+export function getStaticPaths() {
+  const map: Record<string, string> = {
+    '/home/': '/',
+    '/home/contact-us/': '/contact-us/',
+    '/home/about/careers/': '/careers/',
+    '/home/residential/': '/residential-hardware/',
+    '/home/residential/hardware/': '/residential-hardware/hardware/',
+    '/home/residential/videos/': '/residential-hardware/videos/',
+    '/home/residential/ideas-inspiration/': '/residential-hardware/ideas-inspiration/',
+    '/home/residential/ideas-inspiration/partner-contractors/': '/residential-hardware/ideas-inspiration/partner-contractors/',
+    '/home/residential/ideas-inspiration/partner-designers/': '/residential-hardware/ideas-inspiration/partner-designers/',
+    '/residential-hardware/cabinet-hardware/': '/residential-hardware/hardware/cabinet-hardware/',
+    '/residential-hardware/hardware/ewis-dolin/': '/residential-hardware/hardware/lewis-dolin/',
+    '/brand/lewis-dolin/': '/residential-hardware/hardware/lewis-dolin/',
+  };
+  const slugs = [...hardware.categories.map((c) => c.slug), ...brandData.brands.map((b) => b.slug), 'warehouse-inventory-sale'];
+  for (const s of slugs) {
+    map[`/home/residential/hardware/${s}/`] = `/residential-hardware/hardware/${s}/`;
+    map[`/home/residential-hardware/hardware/${s}/`] = `/residential-hardware/hardware/${s}/`;
+  }
+  return Object.entries(map).map(([from, to]) => ({ params: { legacy: from.replace(/^\/|\/$/g, '') }, props: { to } }));
+}
+const { to } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const dest = base + to;
+---
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <title>Redirecting…</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(dest, Astro.site).href} />
+    <script is:inline define:vars={{ dest }}>location.replace(dest + location.search + location.hash);</script>
+    <meta http-equiv="refresh" content={`0;url=${dest}`} />
+  </head>
+  <body>
+    <p>This page has moved to <a href={dest}>{dest}</a>.</p>
+  </body>
+</html>

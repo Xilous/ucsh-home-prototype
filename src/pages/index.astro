@@ -1,0 +1,173 @@
+---
+import Base from '../layouts/Base.astro';
+import Media from '../components/Media.astro';
+import Icon from '../components/Icon.astro';
+import Tile from '../components/Tile.astro';
+import SectionHead from '../components/SectionHead.astro';
+import AskExpert from '../components/AskExpert.astro';
+import BrandMarquee from '../components/BrandMarquee.astro';
+import PostCard from '../components/PostCard.astro';
+import { href } from '../lib/url';
+import { allPosts } from '../lib/content';
+import { company } from '../config/site';
+import security from '../data/security.json';
+
+const slides = [
+  { label: 'Commercial', title: ['Commercial solutions', 'that work'], href: '/home/commercial/', image: '/2021/02/first_slide_bg.jpg', tint: '#1f5c3d', logo: true },
+  { label: 'Security', title: ['Security is key for', 'greater peace of mind'], href: '/home/security/', image: '/2021/02/second_slide_bg.jpg', tint: '#26336b' },
+  { label: 'Residential', title: ['Inspired creativity,', 'style and elegance'], href: '/residential-hardware/', image: '/2021/02/third_slide_bg.jpg' },
+];
+const divisions = [
+  { title: 'Residential', meta: 'Door, cabinet & bath hardware', href: '/residential-hardware/', image: '/2021/02/res.jpg', alt: 'Residential door and cabinet hardware' },
+  { title: 'Commercial', meta: 'Specification, scheduling & supply', href: '/home/commercial/', image: '/2021/08/com.jpg', alt: 'Commercial architectural hardware' },
+  { title: 'Security', meta: 'Access control, CCTV & locks', href: '/home/security/', image: '/2021/02/smart-card.jpg', alt: 'Smart card access control system' },
+];
+const posts = (await allPosts()).slice(0, 3);
+const years = new Date().getFullYear() - company.founded;
+// Legacy security tiles linked to "/#<popup id>"; each id now opens a dialog on its page.
+const popupPages: Record<string, string> = {};
+for (const [slug, page] of Object.entries(security)) for (const g of page.groups) for (const it of g.items) popupPages[it.id] = `/home/security/${slug}/`;
+---
+<Base>
+  <script is:inline define:vars={{ popupPages }}>
+    (function () {
+      var base = document.documentElement.dataset.base.replace(/\/$/, '');
+      // Legacy WordPress search URLs (/?s=…) land on the new search page.
+      var s = new URLSearchParams(location.search).get('s');
+      if (s !== null) return location.replace(base + '/search/?q=' + encodeURIComponent(s));
+      var id = location.hash.slice(1);
+      if (id && popupPages[id]) location.replace(base + popupPages[id] + '#' + id);
+    })();
+  </script>
+
+  <section class="hero-slider" data-hero-slider aria-roledescription="carousel" aria-label="Upper Canada Specialty Hardware divisions">
+    {slides.map((s, i) => (
+      <div class="hero-slide" data-slide data-label={s.title.join(' ')} data-active={i === 0 ? '' : undefined} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}>
+        <div class="hero-slide__media">
+          <Media src={s.image} alt="" sizes="100vw" max={2400} priority={i === 0} />
+          {s.tint && <span class="hero-slide__tint" style={`background:${s.tint}`} />}
+        </div>
+        <div class="container hero-slide__body">
+          <span class="eyebrow" data-slide-fade>{String(i + 1).padStart(2, '0')} — {s.label}</span>
+          {i === 0 ? (
+            <h1 class="hero-slide__title">{s.title.map((l) => <span class="line"><span>{l}</span></span>)}</h1>
+          ) : (
+            <p class="hero-slide__title h1">{s.title.map((l) => <span class="line"><span>{l}</span></span>)}</p>
+          )}
+          <div class="btn-row" data-slide-fade>
+            <a class="btn btn--brass" href={href(s.href)}>Discover more <Icon name="arrow" class="arrow" /></a>
+          </div>
+        </div>
+        {s.logo && <Media src="/2021/02/first_slide_logo.png" alt="Upper Canada Specialty Hardware Limited" class="hero-logo-plate" sizes="170px" max={480} />}
+      </div>
+    ))}
+    <div class="hero-slider__controls">
+      <div class="container">
+        <span class="hero-counter" aria-hidden="true"><span data-slide-count>01</span> / {String(slides.length).padStart(2, '0')}</span>
+        <ol class="hero-dots">
+          {slides.map((s, i) => (
+            <li>
+              <button class="hero-dot" type="button" data-slide-to={i} aria-current={i === 0 ? 'true' : 'false'} aria-label={`Show slide ${i + 1}: ${s.label}`}>
+                <span class="label">{s.label}</span>
+                <span class="hero-dot__bar"><i /></span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <button class="hero-pause" type="button" data-slide-pause aria-pressed="false" aria-label="Pause slideshow">
+          <span data-icon-pause><Icon name="pause" /></span><span data-icon-play hidden><Icon name="play" /></span>
+        </button>
+      </div>
+    </div>
+    <p class="visually-hidden" aria-live="polite" data-slide-live></p>
+  </section>
+
+  <section class="section" id="divisions">
+    <div class="container">
+      <SectionHead eyebrow="Since 1987" title="Architectural hardware for all the ways you work, live and aspire" split>
+        <p class="lede">From a single showroom in Leaside to a family of companies across Canada, our specialists supply, install and service the hardware that makes buildings and homes work.</p>
+      </SectionHead>
+      <div class="grid" style="--min:300px" data-reveal-group>
+        {divisions.map((d, i) => (
+          <Tile variant="overlay" ratio="3 / 4" index={String(i + 1).padStart(2, '0')} {...d} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-dark">
+    <div class="container">
+      <div class="split" style="align-items:start">
+        <div class="stack" style="--stack:22px">
+          <span class="eyebrow" data-reveal="up">Your upper hand</span>
+          <h2 class="h2" data-split>Hardware products, services and solutions</h2>
+          <p class="lede" data-reveal="up">Upper Canada Specialty Hardware opened its doors in 1987 with a vision to offer the highest quality, most stylish hardware for clients with discerning tastes. Today we are a family of companies with commercial, residential and security divisions, plus Upper Canada Installation services.</p>
+          <div data-reveal="up"><a class="link" href={href('/home/about/')} style="color:var(--brass)">Company overview <Icon name="arrow" class="arrow" /></a></div>
+        </div>
+        <div class="grid" style="--min:200px;--grid-gap:40px 32px">
+          <div class="stat" data-reveal="up"><span class="stat__value"><span data-count="1987" data-from="1950" data-group="false">1987</span></span><span class="stat__label">Founded in Toronto; {years} years of hardware expertise</span></div>
+          <div class="stat" data-reveal="up" data-delay="0.08"><span class="stat__value"><span data-count="150" data-suffix="+">150+</span></span><span class="stat__label">People employed in locations across Canada</span></div>
+          <div class="stat" data-reveal="up" data-delay="0.16"><span class="stat__value"><span data-count="100000" data-suffix="+">100,000+</span></span><span class="stat__label">Square feet of showroom, warehouse and installation facilities</span></div>
+          <div class="stat" data-reveal="up" data-delay="0.24"><span class="stat__value"><span data-count="4">4</span></span><span class="stat__label">Divisions: commercial, residential, security and installation</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div class="media-frame media-frame--tall" data-reveal="mask" data-parallax-root>
+        <Media src="/2021/03/Mapel-leaf-square.jpg" alt="Maple Leaf Square, Toronto" sizes="(min-width: 900px) 50vw, 100vw" data-parallax="10" style="height:115%;margin-top:-7.5%" />
+      </div>
+      <div class="stack" style="--stack:22px">
+        <span class="eyebrow" data-reveal="up">Featured project</span>
+        <h2 class="h2" data-split>Maple Leaf Square, Toronto</h2>
+        <p class="lede" data-reveal="up">The first development of its kind in Canada, Maple Leaf Square was a mixed-use project unlike any other.</p>
+        <p class="muted" data-reveal="up">Condo towers, office buildings, a hotel, a grocery store, a daycare and a 25,000 square foot sports bar: we developed unique hardware and security solutions for every occupancy, with code compliance designed in.</p>
+        <div class="btn-row" data-reveal="up">
+          <a class="btn" href={href('/case_studies/maple-leaf-square-toronto/')}>Discover <Icon name="arrow" class="arrow" /></a>
+          <a class="link" href={href('/case_study_category/commercial/')}>All commercial projects <Icon name="arrow" class="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-paper-2">
+    <div class="container split">
+      <div class="stack" style="--stack:22px">
+        <span class="eyebrow" data-reveal="up">Security division</span>
+        <h2 class="h2" data-split>Toronto’s security experts</h2>
+        <p class="lede" data-reveal="up">Among the largest commercial and residential security service providers in the nation, we design, install and maintain technology-based systems that reduce risk, increase efficiency and ensure compliance.</p>
+        <ul class="chips" data-reveal-group>
+          <li>CCTV &amp; recording</li><li>Access control</li><li>Lock installation &amp; service</li><li>High-security keys</li><li>Preventative maintenance</li>
+        </ul>
+        <div data-reveal="up"><a class="btn" href={href('/home/security/')}>Discover <Icon name="arrow" class="arrow" /></a></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+        <div class="media-frame" style="aspect-ratio:3/4" data-reveal="mask"><Media src="/2021/02/camera.jpg" alt="Security surveillance camera system" sizes="(min-width: 900px) 25vw, 50vw" /></div>
+        <div class="media-frame" style="aspect-ratio:3/4;margin-top:22%" data-reveal="mask" data-delay="0.15"><Media src="/2021/02/smart-card.jpg" alt="Smart card access control system" sizes="(min-width: 900px) 25vw, 50vw" /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section--tight" style="padding-block:clamp(56px,7vw,96px)">
+    <div class="container" style="margin-bottom:36px;display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap">
+      <div class="stack" style="--stack:14px"><span class="eyebrow" data-reveal="up">Brands we carry</span><h2 class="h3" style="font-size:var(--step-3)" data-split>The world’s finest, under one roof</h2></div>
+      <a class="link" href={href('/residential-hardware/#brands')} data-reveal="up">All brands <Icon name="arrow" class="arrow" /></a>
+    </div>
+    <BrandMarquee />
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <SectionHead eyebrow="From the blog" title="Hardware know-how" split>
+        <a class="link" href={href('/blogs/')}>All articles <Icon name="arrow" class="arrow" /></a>
+      </SectionHead>
+      <div class="grid" style="--min:300px;--grid-gap:48px 28px" data-reveal-group>
+        {posts.map((p) => <PostCard post={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <AskExpert />
+</Base>

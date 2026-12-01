@@ -1,0 +1,17 @@
+---
+/** Author archives: /author/<slug>/ and /author/<slug>/page/<n>/. */
+import PostList from '../../../components/PostList.astro';
+import { allPosts, authors, paginate, POSTS_PER_PAGE } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await allPosts();
+  return Object.keys(authors).flatMap((author) => {
+    const pages = paginate(posts.filter((p) => p.data.author === author), POSTS_PER_PAGE);
+    return pages.map((list, i) => ({ params: { author, page: i === 0 ? undefined : `page/${i + 1}` }, props: { list, n: i + 1, total: pages.length } }));
+  });
+}
+const { author } = Astro.params;
+const { list, n, total } = Astro.props;
+const a = authors[author as keyof typeof authors];
+---
+<PostList posts={list} title={`Articles by ${a.name}`} eyebrow="Author" seoTitle={`${a.name}, Author at UCSH`} base={a.path} page={n} pages={total} crumbs={[{ label: 'Blogs', href: '/blogs/' }, { label: a.name }]} />

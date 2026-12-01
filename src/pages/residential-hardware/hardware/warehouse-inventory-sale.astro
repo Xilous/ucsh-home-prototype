@@ -1,0 +1,63 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Media from '../../../components/Media.astro';
+import Icon from '../../../components/Icon.astro';
+import SearchBand from '../../../components/SearchBand.astro';
+import AskExpert from '../../../components/AskExpert.astro';
+import ProductInfoDialog from '../../../components/ProductInfoDialog.astro';
+import sale from '../../../data/sale.json';
+import { mediaUrl } from '../../../lib/media';
+
+const money = (n: number | null) => (n == null ? '' : n.toLocaleString('en-CA', { style: 'currency', currency: 'CAD' }));
+const brandOf = (alt: string, label: string) => alt.match(/^\(([^)]+)\)/)?.[1] || (/knob$/i.test(label) ? '' : label);
+const items = sale.items.map((i) => ({ ...i, brand: brandOf(i.alt, i.label), off: i.regular && i.price ? Math.round((1 - i.price / i.regular) * 100) : 0 }));
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: items.map((i, n) => ({
+    '@type': 'ListItem',
+    position: n + 1,
+    item: {
+      '@type': 'Product',
+      name: `${i.name} — ${i.finish}`,
+      sku: i.sku,
+      ...(i.brand ? { brand: { '@type': 'Brand', name: i.brand } } : {}),
+      image: mediaUrl(i.image, 960) ? new URL(mediaUrl(i.image, 960)!, Astro.site).href : undefined,
+      offers: { '@type': 'Offer', price: i.price, priceCurrency: 'CAD', availability: 'https://schema.org/InStoreOnly' },
+    },
+  })),
+};
+---
+<Base jsonLd={ld}>
+  <PageHero title="Inventory Sale" eyebrow="Warehouse sale" lede={sale.intro.join(' ')} image={sale.hero} crumbs={[{ label: 'Residential Hardware', href: '/residential-hardware/' }, { label: 'Hardware', href: '/residential-hardware/hardware/' }, { label: 'Warehouse Inventory Sale' }]} short />
+
+  <section class="section">
+    <div class="container">
+      <ul class="grid" style="--min:250px;--grid-gap:44px 24px;list-style:none;padding:0" data-reveal-group data-stagger="0.05">
+        {items.map((i) => (
+          <li class="stack" style="--stack:14px">
+            <div class="tile__media" style="--ratio:1;background:var(--white)">
+              {i.off > 0 && <span style="position:absolute;top:12px;left:12px;z-index:1;background:var(--ink);color:var(--white);font-size:.72rem;font-weight:600;letter-spacing:.12em;padding:6px 10px;border-radius:2px">−{i.off}%</span>}
+              <Media src={i.image} alt={i.alt} sizes="(min-width: 1100px) 25vw, 50vw" max={960} />
+            </div>
+            <div class="post-meta"><span>{i.label}</span>{i.sku && <span>SKU {i.sku}</span>}</div>
+            <h2 class="h4" style="font-family:var(--font-display);font-weight:450;font-size:var(--step-1)">{i.name}</h2>
+            <p class="muted" style="font-size:.92rem">{[i.finish, i.size].filter(Boolean).join(' · ')}</p>
+            <p style="display:flex;align-items:baseline;gap:10px">
+              <strong style="font-size:1.25rem">{money(i.price)}</strong>
+              <s class="muted">{money(i.regular)}</s>
+              <span class="muted" style="font-size:.8rem">CAD</span>
+            </p>
+            <p class="muted" style="font-size:.85rem">{i.quantity} pcs available</p>
+            <button class="link" type="button" data-dialog-open="product-info" data-context-product={`Inventory sale: ${i.name}, ${i.finish}, ${i.size} (SKU ${i.sku})`} style="justify-self:start">Reserve or ask <Icon name="arrow" class="arrow" /></button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <SearchBand />
+  <AskExpert image="/2021/02/ask-an-expert.jpg" cta="Contact us now" />
+  <ProductInfoDialog slot="end" />
+</Base>

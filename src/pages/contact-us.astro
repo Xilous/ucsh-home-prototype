@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Media from '../components/Media.astro';
+import Icon from '../components/Icon.astro';
+import { company, integrations, locations } from '../config/site';
+import heroes from '../data/heroes.json';
+
+const tel = (p: string) => `tel:+1${p.replace(/\D/g, '')}`;
+---
+<Base>
+  <PageHero title="Connect with Canada’s hardware experts" eyebrow="Contact us" lede="Please take a moment to fill out the form below and an Upper Canada Specialty Hardware representative will respond to you within 24 hours." image={(heroes as Record<string, string>)['/contact-us/'] || '/2021/05/show-room.jpg'} crumbs={[{ label: 'Contact Us' }]} short />
+
+  <section class="section" id="get-in-touch">
+    <div class="container" style="display:grid;gap:clamp(32px,5vw,72px);grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start">
+      <div class="stack" style="--stack:18px">
+        <span class="eyebrow" data-reveal="up" data-inquiry-label>Get in touch</span>
+        <h2 class="h2" data-split>How can we help?</h2>
+        <div class="card" style="padding:clamp(8px,1.5vw,16px)" data-reveal="up">
+          <iframe
+            id="contact-form"
+            src={integrations.contactForm}
+            data-base-src={integrations.contactForm}
+            title="Contact form"
+            loading="lazy"
+            style="width:100%;min-height:780px;border:0;border-radius:2px;background:var(--white)"
+          ></iframe>
+        </div>
+        <p class="form-note" data-reveal="up">Prefer email? Write to <a href={`mailto:${company.emails.general}`}>{company.emails.general}</a>. Careers: <a href={`mailto:${company.emails.careers}`}>{company.emails.careers}</a>.</p>
+      </div>
+      <div class="stack" style="--stack:20px;position:sticky;top:calc(var(--header-h) + 24px)">
+        <div class="media-frame" style="aspect-ratio:1" data-reveal="mask"><Media src="/2021/08/contact-us-UCSH.jpg" alt="Contact us UCSH" sizes="(min-width: 900px) 40vw, 100vw" /></div>
+        <div class="card stack" style="--stack:10px" data-reveal="up">
+          <span class="eyebrow">Head office</span>
+          <p>{company.legalName}<br />{locations[1].address?.join(', ')}</p>
+          <p><a class="link" href={tel(locations[1].phone)}><Icon name="phone" /> {locations[1].phone}</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-paper-2" id="locations">
+    <div class="container">
+      <header class="section-head section-head--split">
+        <div class="stack" style="--stack:16px">
+          <span class="eyebrow" data-reveal="up">Locations</span>
+          <h2 class="h2" data-split>Showroom, head office and sales offices across Canada</h2>
+        </div>
+        <p class="lede" data-reveal="up">Residential hardware showroom in Toronto, commercial head office in Markham, commercial sales offices in Ottawa, Barrie and BC, and our security division, Lock &amp; Safe.</p>
+      </header>
+      <div class="grid" style="--min:340px;--grid-gap:24px" data-reveal-group data-stagger="0.06">
+        {locations.map((l) => (
+          <article class="card stack" style="--stack:16px;background:var(--paper)" id={l.id}>
+            <iframe class="map-embed" src={l.map} title={`Map: ${l.name}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            <span class="eyebrow">{l.division}</span>
+            <h3 class="h3" style="font-size:var(--step-1)">{l.name}</h3>
+            {l.address && <p style="display:flex;gap:10px"><Icon name="pin" class="muted" style="width:18px;flex:none;margin-top:4px" /><span>{l.address.join(', ')}</span></p>}
+            <p style="display:flex;gap:10px"><Icon name="phone" style="width:18px;flex:none;margin-top:4px" /><a href={tel(l.phone)}>Phone: {l.phone}</a></p>
+            {l.hours && <p style="display:flex;gap:10px" class="muted"><Icon name="clock" style="width:18px;flex:none;margin-top:4px" /><span>{l.division.includes('Showroom') || l.id === 'lock-and-safe' ? 'Showroom hours ' : 'Hours '}{l.hours.join(' · ')}</span></p>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Legacy links pass ?inquiry=service (and now residential, commercial, security).
+    // Show the context and forward it to the form, which can map it to a field.
+    const inquiry = new URLSearchParams(location.search).get('inquiry');
+    const labels: Record<string, string> = { service: 'Request a service call', residential: 'For your home', commercial: 'For your business', security: 'Security consultation' };
+    if (inquiry) {
+      const label = document.querySelector('[data-inquiry-label]');
+      if (label && labels[inquiry]) label.textContent = labels[inquiry];
+      const frame = document.getElementById('contact-form') as HTMLIFrameElement | null;
+      if (frame) {
+        const url = new URL(frame.dataset.baseSrc!);
+        url.searchParams.set('inquiry', inquiry);
+        frame.src = url.href;
+      }
+    }
+  </script>
+</Base>

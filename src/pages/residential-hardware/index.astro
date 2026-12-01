@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Tile from '../../components/Tile.astro';
+import Media from '../../components/Media.astro';
+import Icon from '../../components/Icon.astro';
+import Dialog from '../../components/Dialog.astro';
+import SearchBand from '../../components/SearchBand.astro';
+import AskExpert from '../../components/AskExpert.astro';
+import { href } from '../../lib/url';
+import { integrations, locations } from '../../config/site';
+import heroes from '../../data/heroes.json';
+import brandData from '../../data/brands.json';
+
+const showroom = locations.find((l) => l.id === 'leaside')!;
+const wall = [
+  ...brandData.brands.filter((b) => b.logo).map((b) => ({ name: b.name, logo: b.logo!, href: href(b.path), external: false })),
+  ...brandData.externalBrands.map((b) => ({ name: b.name, logo: b.logo, href: b.website, external: true })),
+].sort((a, b) => a.name.localeCompare(b.name));
+---
+<Base>
+  <PageHero
+    title="Canada’s most extensive portfolio of architectural hardware, all under one roof"
+    eyebrow="Residential"
+    lede="Come visit us at our Toronto showroom in Leaside, proudly serving homeowners across the GTA and surrounding areas."
+    image={(heroes as Record<string, string>)['/residential-hardware/']}
+    crumbs={[{ label: 'Residential Hardware' }]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--brass" href={href('/residential-hardware/hardware/')}>Browse hardware <Icon name="arrow" class="arrow" /></a>
+      <button class="btn btn--ghost-light" type="button" data-dialog-open="showroom-tour"><Icon name="cube" /> Tour the showroom</button>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <SectionHead eyebrow="We live and breathe architectural hardware" title="From classic to modern, traditional to avant-garde" split>
+        <p class="lede">We’re simply spellbound by all its unique styles, textures and shapes. We’re confident you’ll find the perfect complement to your design personality at Upper Canada Specialty Hardware.</p>
+      </SectionHead>
+      <div class="grid" style="--min:300px" data-reveal-group>
+        <Tile variant="overlay" title="Hardware" meta="Door · cabinet · bath · outdoor" href="/residential-hardware/hardware/" image="/2021/02/hardware.jpg" alt="Hardware" index="01" />
+        <Tile variant="overlay" title="Ideas & Inspiration" meta="Interiors · designers · contractors" href="/residential-hardware/ideas-inspiration/" image="/2021/02/res.jpg" alt="Residential door and cabinet hardware" index="02" />
+        <Tile variant="overlay" title="Videos" meta="Tips & DIY" href="/residential-hardware/videos/" image="/2021/07/videos2.png" alt="Videos" index="03" />
+      </div>
+    </div>
+  </section>
+
+  <SearchBand />
+
+  <section class="section" id="brands">
+    <div class="container">
+      <SectionHead eyebrow="Featured suppliers" title="Brands we carry" split lede="Explore each supplier’s story, then visit the showroom to see and feel the finishes in person." />
+      <ul class="grid" style="--min:170px;--grid-gap:12px;list-style:none;padding:0" data-reveal-group data-stagger="0.03">
+        {wall.map((b) => (
+          <li>
+            <a class="card brand-cell" href={b.href} target={b.external ? '_blank' : undefined} rel={b.external ? 'noopener' : undefined} aria-label={b.name} style="display:grid;place-items:center;aspect-ratio:3/2;padding:22px;text-decoration:none">
+              <Media src={b.logo} alt="" sizes="170px" max={480} style="max-height:60px;width:auto;object-fit:contain" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section on-dark">
+    <div class="container split">
+      <div class="stack" style="--stack:22px">
+        <span class="eyebrow" data-reveal="up">Visit our showroom</span>
+        <h2 class="h2" data-split>Toronto’s one-stop source since 1987</h2>
+        <p class="lede" data-reveal="up">Since 1987, our hardware showroom has been Toronto’s one-stop source for design inspiration and expert consultation.</p>
+        <address class="muted" style="font-style:normal;color:rgb(255 253 249 / .72)" data-reveal="up">
+          {showroom.address?.join(', ')}<br />{showroom.hours?.join(' · ')}<br /><a href={`tel:${showroom.phone.replace(/\D/g, '')}`} style="color:var(--brass)">{showroom.phone}</a>
+        </address>
+        <div class="btn-row" data-reveal="up">
+          <button class="btn btn--brass" type="button" data-dialog-open="showroom-tour"><Icon name="cube" /> Tour showroom</button>
+          <a class="link" href={integrations.showroomTour} target="_blank" rel="noopener" style="color:var(--white)">Open in Matterport <Icon name="arrow-up-right" class="arrow" /></a>
+        </div>
+      </div>
+      <button class="media-frame media-frame--wide" type="button" data-dialog-open="showroom-tour" aria-label="Tour the showroom in 3D" data-reveal="mask" style="cursor:pointer">
+        <Media src="/2021/05/show-room.jpg" alt="Tour the Showroom" sizes="(min-width: 900px) 50vw, 100vw" />
+      </button>
+    </div>
+  </section>
+
+  <Dialog id="showroom-tour" title="Leaside showroom — 3D tour" eyebrow="Matterport" class="dialog--wide dialog--media" hash="tour">
+    <iframe data-src={integrations.showroomTour} title="3D tour of the Upper Canada Specialty Hardware showroom" allow="fullscreen; xr-spatial-tracking" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:4px;background:#000"></iframe>
+    <p style="margin-top:14px;font-size:.85rem;color:var(--stone-light)">Trouble loading? <a href={integrations.showroomTour} target="_blank" rel="noopener" style="color:var(--brass)">Open the tour in a new tab</a>.</p>
+  </Dialog>
+  <script>
+    // The 3D tour is heavy: only load it the first time the dialog opens.
+    const tour = document.getElementById('showroom-tour');
+    tour?.addEventListener('dialog:open', () => {
+      const frame = tour.querySelector<HTMLIFrameElement>('iframe[data-src]');
+      if (frame && !frame.src) frame.src = frame.dataset.src!;
+    });
+  </script>
+
+  <AskExpert image="/2025/05/interior-designer.jpg" cta="Contact us now" />
+</Base>

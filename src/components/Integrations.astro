@@ -1,0 +1,54 @@
+---
+/**
+ * Analytics and the chat widget, carried over from the legacy site.
+ * Analytics (two Google Tag Manager containers, Google tags, Meta Pixel) only load on the
+ * production hosts, so previews never count as real traffic. The LeadConnector chat widget
+ * is a customer-facing feature and loads everywhere, after the page is idle.
+ */
+import { integrations } from '../config/site';
+const cfg = {
+  hosts: integrations.productionHosts,
+  gtm: integrations.googleTagManager,
+  tags: integrations.googleTags,
+  pixel: integrations.metaPixel,
+  chat: integrations.chat,
+};
+---
+<div data-chat-widget data-widget-id={cfg.chat.widgetId} data-location-id={cfg.chat.locationId}></div>
+<script is:inline define:vars={{ cfg }}>
+  (function () {
+    var w = window, d = document;
+    function load(src, attrs) {
+      var s = d.createElement('script');
+      s.async = true; s.src = src;
+      for (var k in attrs || {}) s.setAttribute(k, attrs[k]);
+      d.head.appendChild(s);
+    }
+    if (cfg.hosts.indexOf(location.hostname) !== -1) {
+      w.dataLayer = w.dataLayer || [];
+      cfg.gtm.forEach(function (id) {
+        w.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        load('https://www.googletagmanager.com/gtm.js?id=' + id);
+      });
+      w.gtag = function () { w.dataLayer.push(arguments); };
+      w.gtag('js', new Date());
+      w.gtag('set', 'linker', { domains: ['ucsh.com'] });
+      cfg.tags.forEach(function (id) { w.gtag('config', id); });
+      load('https://www.googletagmanager.com/gtag/js?id=' + cfg.tags[0]);
+      (function (f, b, e, v, n) {
+        if (f.fbq) return;
+        n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+        if (!f._fbq) f._fbq = n;
+        n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+        load(v);
+      })(w, d, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+      w.fbq('init', cfg.pixel);
+      w.fbq('track', 'PageView');
+    }
+    var chat = function () {
+      load(cfg.chat.loader, { 'data-resources-url': cfg.chat.resourcesUrl, 'data-widget-id': cfg.chat.widgetId });
+    };
+    var idle = function () { ('requestIdleCallback' in w) ? w.requestIdleCallback(chat, { timeout: 4000 }) : setTimeout(chat, 2500); };
+    if (d.readyState === 'complete') idle(); else w.addEventListener('load', idle);
+  })();
+</script>

@@ -1,0 +1,50 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Media from '../../../components/Media.astro';
+import Icon from '../../../components/Icon.astro';
+import SearchBand from '../../../components/SearchBand.astro';
+import AskExpert from '../../../components/AskExpert.astro';
+import { href } from '../../../lib/url';
+import partners from '../../../data/partners.json';
+
+export function getStaticPaths() {
+  return [{ params: { partners: 'partner-designers' } }, { params: { partners: 'partner-contractors' } }];
+}
+const { partners: slug } = Astro.params;
+const data = slug === 'partner-designers' ? partners.designers : partners.contractors;
+const label = slug === 'partner-designers' ? 'Partner Designers' : 'Partner Contractors';
+const titleCase = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
+const domain = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
+const cta = (data as { cta?: { image: string; title: string; body: string[] } | null }).cta;
+---
+<Base>
+  <PageHero title={titleCase(data.heading)} eyebrow={label} lede={data.intro.join(' ')} image={data.hero} crumbs={[{ label: 'Residential Hardware', href: '/residential-hardware/' }, { label: 'Ideas & Inspiration', href: '/residential-hardware/ideas-inspiration/' }, { label }]} short />
+
+  <section class="section">
+    <div class="container">
+      <ul class="grid" style="--min:340px;--grid-gap:20px;list-style:none;padding:0" data-reveal-group data-stagger="0.05">
+        {data.entries.map((e) => (
+          <li class="card stack" style="--stack:18px;display:flex;flex-direction:column">
+            <a href={e.website} target="_blank" rel="noopener" style="display:grid;place-items:center;height:110px;background:var(--white);border-radius:2px" aria-label={`${e.alt || domain(e.website)} website`}>
+              <Media src={e.logo} alt="" sizes="240px" max={480} style="max-height:80px;max-width:80%;width:auto;object-fit:contain" />
+            </a>
+            {e.body.map((p) => <p style="font-size:.98rem;color:#3a3732">{p}</p>)}
+            <a class="link" href={e.website} target="_blank" rel="noopener" style="margin-top:auto">{domain(e.website)} <Icon name="arrow-up-right" class="arrow" /></a>
+          </li>
+        ))}
+        {cta && (
+          <li class="card stack" style="--stack:16px;background:var(--ink);color:var(--white);border-color:var(--ink)">
+            <div class="media-frame" style="aspect-ratio:16/9"><Media src={cta.image} alt="" sizes="400px" max={960} /></div>
+            <h2 class="h3">{cta.title}</h2>
+            {cta.body.map((p) => <p style="color:rgb(255 253 249 / .75)">{p}</p>)}
+            <a class="btn btn--brass btn--sm" href={href('/contact-us/')} style="justify-self:start;width:fit-content">Get in touch</a>
+          </li>
+        )}
+      </ul>
+    </div>
+  </section>
+
+  <SearchBand />
+  <AskExpert image="/2021/02/ask-an-expert.jpg" cta="Contact us now" />
+</Base>

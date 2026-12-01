@@ -1,0 +1,32 @@
+---
+/** A single-topic service page (hardware schedules, security audits, maintenance programs). */
+import Base from '../layouts/Base.astro';
+import PageHero from './PageHero.astro';
+import Media from './Media.astro';
+import Icon from './Icon.astro';
+import AskExpert from './AskExpert.astro';
+import { href } from '../lib/url';
+
+interface Props {
+  page: { title: string; image: { src: string | null; alt: string } | null; body: string[]; cta: { text: string; href: string } | null; hero: string | null };
+  crumbs: { label: string; href?: string }[];
+  eyebrow: string;
+}
+const { page, crumbs, eyebrow } = Astro.props;
+---
+<Base>
+  <PageHero title={page.title} eyebrow={eyebrow} image={page.hero} crumbs={crumbs} short />
+  <section class="section">
+    <div class="container split" style="align-items:start">
+      <div class="stack prose" style="--stack:20px">
+        {page.body.map((p, i) => <p data-reveal="up" data-delay={String(i * 0.06)} class={i === 0 ? 'lede' : undefined} style={i === 0 ? 'color:var(--ink)' : undefined}>{p}</p>)}
+        <div data-reveal="up" style="margin-top:28px">
+          <a class="btn" href={href(page.cta?.href || '/contact-us/')}>{page.cta?.text || 'Contact us'} <Icon name="arrow" class="arrow" /></a>
+        </div>
+      </div>
+      {page.image && <div class="media-frame" data-reveal="mask"><Media src={page.image.src} alt={page.image.alt} sizes="(min-width: 900px) 45vw, 100vw" /></div>}
+    </div>
+  </section>
+  <slot />
+  <AskExpert />
+</Base>

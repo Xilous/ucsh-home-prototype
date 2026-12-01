@@ -1,0 +1,12 @@
+---
+import PostList from '../../../components/PostList.astro';
+import { allPosts, paginate, POSTS_PER_PAGE } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const pages = paginate(await allPosts(), POSTS_PER_PAGE);
+  return pages.slice(1).map((posts, i) => ({ params: { n: String(i + 2) }, props: { posts, total: pages.length } }));
+}
+const { posts, total } = Astro.props;
+const n = Number(Astro.params.n);
+---
+<PostList posts={posts} title="UCSH Hardware Blog" eyebrow="Blogs" seoTitle="UCSH Blog – Insights, News & Expert Articles" base="/blogs/" page={n} pages={total} crumbs={[{ label: 'Blogs', href: '/blogs/' }, { label: `Page ${n}` }]} />

@@ -1,0 +1,29 @@
+---
+/** The "Ask an expert" band that closed most legacy pages. */
+import Media from './Media.astro';
+import Icon from './Icon.astro';
+import { href } from '../lib/url';
+
+interface Props { image?: string; home?: string; business?: string; cta?: string }
+const { image = '/2021/02/ask-expert-min.jpg', home, business, cta } = Astro.props;
+---
+<section class="ask-expert section" data-parallax-root>
+  <div class="ask-expert__media" data-parallax="14"><Media src={image} alt="" sizes="100vw" max={2400} /></div>
+  <div class="container split" style="align-items:end">
+    <div class="stack" style="--stack:20px">
+      <span class="eyebrow" data-reveal="up">Ask an expert</span>
+      <h2 class="h2" data-split>You’re never alone.</h2>
+      <p class="lede" data-reveal="up" data-delay="0.15">Consult with us on how we can bring your next project to life.</p>
+    </div>
+    <div class="btn-row" data-reveal="up" data-delay="0.25" style="justify-content:flex-start">
+      {cta ? (
+        <a class="btn btn--brass" href={href('/contact-us/')}>{cta} <Icon name="arrow" class="arrow" /></a>
+      ) : (
+        <>
+          <a class="btn btn--brass" href={href(home || '/contact-us/?inquiry=residential')}>For your home <Icon name="arrow" class="arrow" /></a>
+          <a class="btn btn--ghost-light" href={href(business || '/contact-us/?inquiry=commercial')}>For your business <Icon name="arrow" class="arrow" /></a>
+        </>
+      )}
+    </div>
+  </div>
+</section>

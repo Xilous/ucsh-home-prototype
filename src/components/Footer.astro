@@ -1,0 +1,46 @@
+---
+import { company, locations } from '../config/site';
+import { footerNav } from '../config/nav';
+import { href } from '../lib/url';
+import Icon from './Icon.astro';
+import Media from './Media.astro';
+
+const headOffice = locations.find((l) => l.id === 'head-office')!;
+const showroom = locations.find((l) => l.id === 'leaside')!;
+const socialIcon = { Facebook: 'facebook', Instagram: 'instagram', LinkedIn: 'linkedin' } as const;
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href={href('/')} aria-label={`${company.name}, home`}><Media src={company.logo} alt="" sizes="120px" max={480} style="width:120px" /></a>
+        <p class="statement">Canada’s first choice for doors, hardware and security since {company.founded}.</p>
+      </div>
+      <div>
+        <span class="footer-title">Contact info</span>
+        <address style="font-style:normal" class="stack" >
+          <p><strong style="color:var(--white);font-weight:500">Head Office:</strong><br />{company.legalName}<br />{headOffice.address?.join(', ')}</p>
+          <p><a href={`tel:${headOffice.phone.replace(/\D/g, '')}`}>{headOffice.phone}</a></p>
+          <p><strong style="color:var(--white);font-weight:500">Leaside Showroom:</strong><br />{showroom.address?.join(', ')}<br /><a href={`tel:${showroom.phone.replace(/\D/g, '')}`}>{showroom.phone}</a></p>
+        </address>
+      </div>
+      <div>
+        <span class="footer-title">About</span>
+        <ul class="footer-list">{footerNav.about.map((l) => <li><a href={href(l.href)}>{l.label}</a></li>)}</ul>
+      </div>
+      <div>
+        <span class="footer-title">Our policy</span>
+        <ul class="footer-list">{footerNav.policy.map((l) => <li><a href={href(l.href)}>{l.label}</a></li>)}</ul>
+      </div>
+    </div>
+    <div class="footer-family" aria-label="Our family of companies">
+      {company.family.map((f) => <Media src={f.logo} alt={f.name} sizes="90px" max={480} />)}
+    </div>
+    <div class="footer-bottom">
+      <p>© {new Date().getFullYear()} {company.legalName} | All Rights Reserved</p>
+      <div class="socials">
+        {company.socials.map((s) => <a href={s.href} target="_blank" rel="noopener" aria-label={`Follow on ${s.name}`}><Icon name={socialIcon[s.name]} /></a>)}
+      </div>
+    </div>
+  </div>
+</footer>

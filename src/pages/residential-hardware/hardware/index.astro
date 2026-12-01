@@ -1,0 +1,104 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import SectionHead from '../../../components/SectionHead.astro';
+import Tile from '../../../components/Tile.astro';
+import Media from '../../../components/Media.astro';
+import Icon from '../../../components/Icon.astro';
+import SearchBand from '../../../components/SearchBand.astro';
+import AskExpert from '../../../components/AskExpert.astro';
+import ProductInfoDialog from '../../../components/ProductInfoDialog.astro';
+import { href } from '../../../lib/url';
+import hardware from '../../../data/hardware.json';
+import brandData from '../../../data/brands.json';
+import heroes from '../../../data/heroes.json';
+
+const cover: Record<string, string> = {
+  doors: '/2021/06/Entry-Set.png',
+  'cabinet-hardware': '/2021/02/cabinets.jpg',
+  'door-accessories': '/2021/06/Door-Knockers.png',
+  'deadbolts-and-levers': '/2021/06/barn-door-Emtek.jpg',
+  'bathroom-accessories': '/2021/06/ico-canada-towel-warmer.jpg',
+  outdoor: '/2021/06/Function_Sml_Latches-582x485-1.jpg',
+  miscellaneous: '/2021/09/Aria-Vents.jpg',
+};
+const order = ['doors', 'cabinet-hardware', 'door-accessories', 'deadbolts-and-levers', 'bathroom-accessories', 'outdoor', 'miscellaneous'];
+const cats = order.map((s) => hardware.categories.find((c) => c.slug === s)!);
+const brandName = new Map(brandData.brands.map((b) => [b.slug, b.name]));
+const offerings = hardware.offerings.map((o) => ({ ...o, brandName: brandName.get(o.brand) || o.brandLabel }));
+const types = cats.flatMap((c) => c.sections.filter((s) => s.tiles.length).map((s) => ({ id: s.id, label: s.title, category: c.navLabel })));
+const brands = [...new Map(offerings.map((o) => [o.brand, o.brandName])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
+---
+<Base>
+  <PageHero title="Hardware" eyebrow="Residential" lede="Canada’s most comprehensive lineup of hardware products and solutions at your fingertips." image={(heroes as Record<string, string>)['/residential-hardware/hardware/'] || '/2021/02/third_slide_bg.jpg'} crumbs={[{ label: 'Residential Hardware', href: '/residential-hardware/' }, { label: 'Hardware' }]}>
+    <button class="btn btn--brass" type="button" data-dialog-open="product-info">Product info request <Icon name="arrow" class="arrow" /></button>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <SectionHead eyebrow="Shop by category" title="Every opening, every drawer, every detail" split lede="Browse by category, or use the finder below to see which brands we carry for each item type." />
+      <div class="grid" style="--min:250px" data-reveal-group data-stagger="0.05">
+        {cats.map((c, i) => (
+          <Tile title={c.navLabel} meta={`${c.sections.length} item types`} href={c.path} image={cover[c.slug]} alt={c.navLabel} ratio="1" index={String(i + 1).padStart(2, '0')} contain={/\.png$/.test(cover[c.slug])} />
+        ))}
+        <Tile title="Inventory Sale" meta="Warehouse blowout" href="/residential-hardware/hardware/warehouse-inventory-sale/" image="/2023/11/Classic-Brass-Round-Knob-CLA-1050-SN.jpg" alt="Classic Brass Round Knob" ratio="1" index="08" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-paper-2" id="finder" data-hardware-filter>
+    <div class="container">
+      <SectionHead eyebrow="Hardware finder" title="Filter by category, item type and brand" split>
+        <p class="lede">Choose what you’re looking for and we’ll show the brands we carry for it. Then request pricing, availability and delivery in one step.</p>
+      </SectionHead>
+      <form class="form-row" action="" method="get" style="align-items:end;margin-bottom:28px" data-reveal="up">
+        <label class="field"><span>Category</span>
+          <select name="brand_category"><option value="">All categories</option>{cats.map((c) => <option value={c.slug}>{c.navLabel}</option>)}</select>
+        </label>
+        <label class="field"><span>Item type</span>
+          <select name="item_type"><option value="">All item types</option>{types.map((t) => <option value={t.id}>{t.label} — {t.category}</option>)}</select>
+        </label>
+        <label class="field"><span>Brand</span>
+          <select name="brand"><option value="">All brands</option>{brands.map(([slug, name]) => <option value={slug}>{name}</option>)}</select>
+        </label>
+        <noscript><button class="btn" type="submit">Go</button></noscript>
+      </form>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap">
+        <p class="muted" data-filter-count aria-live="polite">{offerings.length} of {offerings.length} offerings</p>
+        <div class="btn-row">
+          <button class="chip" type="button" data-filter-reset hidden>Clear filters</button>
+          <button class="btn btn--sm" type="button" data-dialog-open="product-info">Product info request</button>
+        </div>
+      </div>
+      <ul class="grid" style="--min:200px;--grid-gap:28px 18px;list-style:none;padding:0">
+        {offerings.map((o) => (
+          <li data-offering data-category={o.category} data-type={o.itemType} data-brand={o.brand}>
+            <a class="tile" href={href(o.href)}>
+              <div class="tile__media" style="--ratio:1;background:var(--white)"><Media src={o.image} alt={o.alt || `${o.brandName} ${o.itemTypeLabel}`} sizes="(min-width: 1100px) 20vw, 45vw" max={960} /></div>
+              <div class="tile__body" style="padding-top:12px">
+                <div><span class="tile__meta">{o.itemTypeLabel}</span><span class="tile__title" style="display:block;font-size:1.1rem">{o.brandName}</span></div>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="muted" data-filter-empty hidden style="padding:40px 0;text-align:center">No brands match that combination. Try another item type, or <button type="button" class="link" data-dialog-open="product-info" style="display:inline-flex">ask our experts</button>.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div class="stack" style="--stack:20px">
+        <span class="eyebrow" data-reveal="up">Can’t find it?</span>
+        <h2 class="h2" data-split>We carry far more than we can show</h2>
+        <p class="lede" data-reveal="up">Thanks to our extensive supplier network, we can source virtually any architectural hardware. Send us a supplier name, a part number or a link, and an expert will come back with pricing, availability and delivery.</p>
+        <div data-reveal="up"><button class="btn" type="button" data-dialog-open="product-info">Product info request <Icon name="arrow" class="arrow" /></button></div>
+      </div>
+      <div class="media-frame media-frame--wide" data-reveal="mask"><Media src="/2021/02/hardware.jpg" alt="" sizes="(min-width: 900px) 50vw, 100vw" /></div>
+    </div>
+  </section>
+
+  <SearchBand />
+  <AskExpert image="/2021/02/ask-an-expert.jpg" cta="Contact us now" />
+  <ProductInfoDialog slot="end" />
+</Base>

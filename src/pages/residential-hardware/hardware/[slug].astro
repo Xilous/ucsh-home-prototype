@@ -1,0 +1,146 @@
+---
+/** Hardware categories (with their legacy section anchors) and featured supplier pages. */
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Tile from '../../../components/Tile.astro';
+import Media from '../../../components/Media.astro';
+import Icon from '../../../components/Icon.astro';
+import SearchBand from '../../../components/SearchBand.astro';
+import AskExpert from '../../../components/AskExpert.astro';
+import ProductInfoDialog from '../../../components/ProductInfoDialog.astro';
+import { href } from '../../../lib/url';
+import hardware from '../../../data/hardware.json';
+import brandData from '../../../data/brands.json';
+
+export function getStaticPaths() {
+  return [
+    ...hardware.categories.map((c) => ({ params: { slug: c.slug }, props: { kind: 'category' as const } })),
+    ...brandData.brands.map((b) => ({ params: { slug: b.slug }, props: { kind: 'brand' as const } })),
+  ];
+}
+const { slug } = Astro.params;
+const { kind } = Astro.props;
+const category = kind === 'category' ? hardware.categories.find((c) => c.slug === slug)! : null;
+const brand = kind === 'brand' ? brandData.brands.find((b) => b.slug === slug)! : null;
+const brandName = new Map(brandData.brands.map((b) => [b.slug, b.name]));
+const crumbs = [{ label: 'Residential Hardware', href: '/residential-hardware/' }, { label: 'Hardware', href: '/residential-hardware/hardware/' }];
+
+// Images placed above a brand's first heading were not attached to a section by the
+// migration; hand them to sections that have none.
+type Img = { src: string | null; alt: string };
+const used = new Set(brand?.sections.map((s) => (s as { image?: Img }).image?.src).filter(Boolean));
+const spare = (brand?.images ?? []).filter((im) => !used.has(im.src));
+const sections = (brand?.sections ?? []).map((s) => ({ ...s, image: (s as { image?: Img }).image ?? spare.shift() ?? null }));
+
+// Where a brand appears across the catalogue.
+const appearances = brand ? hardware.offerings.filter((o) => o.brand === brand.slug) : [];
+const byCategory = new Map<string, { label: string; path: string; types: { id: string; label: string }[] }>();
+for (const o of appearances) {
+  const c = hardware.categories.find((x) => x.slug === o.category)!;
+  const entry = byCategory.get(o.category) ?? { label: c.navLabel, path: c.path, types: [] };
+  if (!entry.types.some((t) => t.id === o.itemType)) entry.types.push({ id: o.itemType, label: o.itemTypeLabel });
+  byCategory.set(o.category, entry);
+}
+---
+{category && (
+  <Base>
+    <PageHero title={category.title} eyebrow="Residential hardware" lede={category.intro.join(' ')} image={category.hero} crumbs={[...crumbs, { label: category.navLabel }]}>
+      <button class="btn btn--brass" type="button" data-dialog-open="product-info" data-context-product={category.navLabel}>Product info request <Icon name="arrow" class="arrow" /></button>
+    </PageHero>
+    <nav class="anchor-nav" aria-label="Sections">
+      <div class="container">
+        <ul>{category.sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}</ul>
+      </div>
+    </nav>
+    {category.sections.map((s, i) => (
+      <section class:list={['section', { 'on-paper-2': i % 2 === 1 }]} id={s.id} style="padding-block:clamp(56px,7vw,104px)">
+        <div class="container">
+          <div class="section-head section-head--split" style="margin-bottom:clamp(28px,4vw,48px)">
+            <div class="stack" style="--stack:14px">
+              <span class="eyebrow" data-reveal="up"><span class="num">{String(i + 1).padStart(2, '0')}</span> {category.navLabel}</span>
+              <h2 class="h2" data-split>{s.title}</h2>
+            </div>
+            <div data-reveal="up" class="btn-row" style="justify-content:flex-start">
+              <button class="link" type="button" data-dialog-open="product-info" data-context-product={`${s.title} (${category.navLabel})`}>Ask about {s.title.toLowerCase()} <Icon name="arrow" class="arrow" /></button>
+            </div>
+          </div>
+          {s.tiles.length > 0 && (
+            <div class="grid" style="--min:220px" data-reveal-group data-stagger="0.05">
+              {s.tiles.map((t) => <Tile title={brandName.get(t.brandSlug) || t.brand} meta="Featured supplier" href={t.href} image={t.image} alt={t.alt || `${t.brand} ${s.title}`} ratio="1" sizes="(min-width: 1100px) 25vw, 50vw" />)}
+            </div>
+          )}
+          {s.otherBrands.length > 0 && (
+            <div style="margin-top:clamp(28px,3vw,40px);display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px" data-reveal="up">
+              <span class="eyebrow" style="color:var(--stone)">{s.otherLabel || 'Other top brands we carry'}</span>
+              <ul class="chips">{s.otherBrands.map((b) => <li>{b}</li>)}</ul>
+            </div>
+          )}
+        </div>
+      </section>
+    ))}
+    <SearchBand />
+    <AskExpert image="/2021/02/ask-an-expert.jpg" cta="Contact us now" />
+    <ProductInfoDialog slot="end" />
+  </Base>
+)}
+
+{brand && (
+  <Base>
+    <PageHero title={brand.name} eyebrow="Featured supplier" lede={brand.intro[0]} image={brand.hero} crumbs={[...crumbs, { label: brand.name }]}>
+      <div class="btn-row">
+        {brand.website && <a class="btn btn--brass" href={brand.website} target="_blank" rel="noopener">Visit site <Icon name="arrow-up-right" class="arrow" /></a>}
+        <button class="btn btn--ghost-light" type="button" data-dialog-open="product-info" data-context-product={brand.name}>Product info request</button>
+      </div>
+    </PageHero>
+
+    <section class="section">
+      <div class="container split" style="align-items:start">
+        <div class="stack" style="--stack:20px">
+          {brand.logo && <div class="card" style="display:inline-grid;place-items:center;padding:20px 28px;width:fit-content" data-reveal="up"><Media src={brand.logo} alt={`${brand.name} logo`} sizes="200px" max={480} style="max-height:64px;width:auto" /></div>}
+          {brand.intro.slice(1).map((p) => <p class="lede" style="color:var(--ink)" data-reveal="up">{p}</p>)}
+          {brand.intro.length === 1 && <p class="lede" style="color:var(--ink)" data-reveal="up">{brand.intro[0]}</p>}
+        </div>
+        {byCategory.size > 0 && (
+          <aside class="card stack" style="--stack:16px" data-reveal="up">
+            <span class="eyebrow">Where you’ll find {brand.name}</span>
+            <ul style="list-style:none;padding:0;display:grid;gap:14px">
+              {[...byCategory.values()].map((c) => (
+                <li>
+                  <a href={href(c.path)} class="h4" style="text-decoration:none">{c.label}</a>
+                  <ul class="chips" style="margin-top:8px">{c.types.map((t) => <li><a href={href(`${c.path}#${t.id}`)} style="text-decoration:none">{t.label}</a></li>)}</ul>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )}
+      </div>
+    </section>
+
+    {sections.map((s, i) => (
+      <section class:list={['section', { 'on-paper-2': i % 2 === 0 }]} style="padding-block:clamp(56px,7vw,112px)">
+        <div class="container split">
+          {s.image && i % 2 === 0 && <div class="media-frame" data-reveal="mask"><Media src={s.image.src} alt={s.image.alt} sizes="(min-width: 900px) 50vw, 100vw" /></div>}
+          <div class="stack" style="--stack:18px">
+            <span class="eyebrow" data-reveal="up"><span class="num">{String(i + 1).padStart(2, '0')}</span></span>
+            <h2 class="h2" data-split>{s.heading}</h2>
+            {s.body.map((p) => <p class="muted" style="font-size:1.06rem" data-reveal="up">{p}</p>)}
+          </div>
+          {s.image && i % 2 === 1 && <div class="media-frame" data-reveal="mask"><Media src={s.image.src} alt={s.image.alt} sizes="(min-width: 900px) 50vw, 100vw" /></div>}
+          {!s.image && <div />}
+        </div>
+      </section>
+    ))}
+
+    {spare.length > 0 && (
+      <section class="section" style="padding-top:0">
+        <div class="container grid" style="--min:320px">
+          {spare.map((im) => <div class="media-frame" data-reveal="mask"><Media src={im.src} alt={im.alt} sizes="(min-width: 900px) 50vw, 100vw" /></div>)}
+        </div>
+      </section>
+    )}
+
+    <SearchBand />
+    <AskExpert image="/2021/02/ask-an-expert.jpg" cta="Contact us now" />
+    <ProductInfoDialog slot="end" />
+  </Base>
+)}

@@ -1,0 +1,21 @@
+---
+/** Full search results page. Also where legacy /?s=… searches land (see the home page). */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="Search | Upper Canada Specialty Hardware" description="Search products, brands, services, projects and articles." noindex>
+  <PageHero title="Search" eyebrow="Find anything" crumbs={[{ label: 'Search' }]} short />
+  <section class="section" data-search-page style="padding-top:clamp(40px,5vw,72px)">
+    <div class="container--narrow">
+      <form role="search" action="" method="get" class="search-band__form" style="max-width:none" onsubmit="event.preventDefault()">
+        <label class="visually-hidden" for="search-page-input">Search</label>
+        <input class="input" id="search-page-input" type="search" name="q" placeholder="Search products, brands, services, articles…" autocomplete="off" aria-controls="search-page-results" />
+        <button class="btn" type="submit" aria-label="Search"><Icon name="search" /></button>
+      </form>
+      <p class="muted" data-search-count style="margin-top:18px" aria-live="polite"></p>
+      <ul class="search-results" id="search-page-results" role="listbox" style="max-height:none;padding:0;margin-top:12px"></ul>
+      <p class="search-empty" hidden></p>
+    </div>
+  </section>
+</Base>

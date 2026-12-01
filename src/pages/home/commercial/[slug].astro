@@ -1,0 +1,96 @@
+---
+/**
+ * Commercial subpages:
+ *  - project galleries (hospitals, school, commercial-mixed-use, institutional,
+ *    installation-services, access-control-services)
+ *  - consulting pages (hardware-schedules, security-audits)
+ */
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Gallery from '../../../components/Gallery.astro';
+import Media from '../../../components/Media.astro';
+import Icon from '../../../components/Icon.astro';
+import AskExpert from '../../../components/AskExpert.astro';
+import ServicePage from '../../../components/ServicePage.astro';
+import galleries from '../../../data/galleries.json';
+import services from '../../../data/services.json';
+import { href } from '../../../lib/url';
+
+export function getStaticPaths() {
+  return [
+    ...Object.keys(galleries).map((slug) => ({ params: { slug }, props: { kind: 'gallery' as const } })),
+    ...['hardware-schedules', 'security-audits'].map((slug) => ({ params: { slug }, props: { kind: 'service' as const } })),
+  ];
+}
+
+const { slug } = Astro.params;
+const { kind } = Astro.props;
+type GalleryPage = (typeof galleries)[keyof typeof galleries];
+const g = kind === 'gallery' ? ((galleries as Record<string, GalleryPage>)[slug] as GalleryPage & { projects: any[] }) : null;
+const s = kind === 'service' ? (services as Record<string, any>)[slug] : null;
+const isService = slug === 'installation-services' || slug === 'access-control-services';
+const titles: Record<string, string> = {
+  hospitals: 'Hospitals', school: 'Schools', 'commercial-mixed-use': 'Commercial / Mixed Use', institutional: 'Institutional',
+  'installation-services': 'Installation Services', 'access-control-services': 'Access Control Services',
+};
+const ledes: Record<string, string> = {
+  hospitals: 'Specifications and hardware schedules must be flawless in a hospital, and keep pace as it grows.',
+  school: 'A consistent and iron-tight hardware footprint for school boards across Southern Ontario.',
+  'commercial-mixed-use': 'Condos, offices, transit and civic landmarks: complex occupancies, one hardware partner.',
+  institutional: 'Government, transit and civic projects where security and heritage both matter.',
+};
+---
+{s ? (
+  <ServicePage page={s} eyebrow="Consulting services" crumbs={[{ label: 'Commercial', href: '/home/commercial/' }, { label: s.title }]} />
+) : g && (
+  <Base>
+    <PageHero title={titles[slug]} eyebrow={isService ? 'Commercial services' : 'Industries'} lede={ledes[slug]} image={g.hero || g.projects[0]?.images[0]?.src} crumbs={[{ label: 'Commercial', href: '/home/commercial/' }, { label: titles[slug] }]} short />
+
+    {isService ? (
+      <section class="section">
+        <div class="container">
+          <div class="split" style="align-items:start;margin-bottom:clamp(40px,5vw,72px)">
+            <div class="stack" style="--stack:20px">
+              {g.logo && <Media src={g.logo} alt="" sizes="240px" max={480} style="height:72px;width:auto" data-reveal="up" />}
+              {g.projects.flatMap((p: any) => p.text).map((t: string, i: number) => <p class={i === 0 ? 'lede' : 'muted'} style={i === 0 ? 'color:var(--ink)' : undefined} data-reveal="up">{t}</p>)}
+              <div data-reveal="up"><a class="btn" href={href('/contact-us/?inquiry=commercial')}>Talk to our team <Icon name="arrow" class="arrow" /></a></div>
+            </div>
+            <div />
+          </div>
+          <Gallery id={slug} images={g.projects.flatMap((p: any) => p.images)} caption={titles[slug]} />
+        </div>
+      </section>
+    ) : (
+      g.projects.map((p: any, i: number) => (
+        <section class:list={['section', { 'on-paper-2': i % 2 === 1 }]}>
+          <div class="container">
+            <div class="section-head section-head--split">
+              <div class="stack" style="--stack:16px">
+                <span class="eyebrow" data-reveal="up"><span class="num">{String(i + 1).padStart(2, '0')}</span> Project</span>
+                <h2 class="h2" data-split>{p.name}</h2>
+              </div>
+              {p.credits?.length > 0 && (
+                <dl data-reveal-group style="display:grid;grid-template-columns:auto 1fr;gap:8px 24px;font-size:.95rem">
+                  {p.credits.map((c: any) => (<><dt class="eyebrow" style="font-size:.68rem">{c.role}</dt><dd>{c.value}</dd></>))}
+                </dl>
+              )}
+            </div>
+            <Gallery id={`${slug}-${i}`} images={p.images} caption={p.name} />
+            {p.parts?.length > 0 && (
+              <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));--grid-gap:28px 40px;margin-top:clamp(32px,4vw,56px)" data-reveal-group>
+                {p.parts.map((part: any) => (
+                  <div class="stack" style="--stack:10px;border-top:1px solid var(--line-strong);padding-top:18px">
+                    <span class="eyebrow">The {part.label}</span>
+                    <p style="max-width:72ch">{part.text}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+            {p.caseStudy && <p style="margin-top:32px" data-reveal="up"><a class="link" href={href(p.caseStudy)}>Read the case study <Icon name="arrow" class="arrow" /></a></p>}
+          </div>
+        </section>
+      ))
+    )}
+    <AskExpert />
+  </Base>
+)}

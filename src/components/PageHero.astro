@@ -1,0 +1,42 @@
+---
+import Media from './Media.astro';
+import { href } from '../lib/url';
+
+interface Crumb { label: string; href?: string }
+interface Props {
+  title: string;
+  eyebrow?: string;
+  lede?: string;
+  image?: string | null;
+  crumbs?: Crumb[];
+  short?: boolean;
+}
+const { title, eyebrow, lede, image, crumbs = [], short = false } = Astro.props;
+const trail: Crumb[] = [{ label: 'Home', href: '/' }, ...crumbs];
+const crumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, ...(c.href ? { item: new URL(href(c.href), Astro.site).href } : {}) })),
+};
+---
+<section class:list={['page-hero', { 'page-hero--short': short }]} data-parallax-root>
+  {image && (
+    <div class="page-hero__media" data-parallax="16" data-parallax-from="top">
+      <Media src={image} alt="" sizes="100vw" max={2400} priority />
+    </div>
+  )}
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb" data-reveal="up">
+      <ol>
+        {trail.map((c, i) => (
+          <li>{i < trail.length - 1 && c.href ? <a href={href(c.href)}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>
+        ))}
+      </ol>
+    </nav>
+    {eyebrow && <span class="eyebrow" style="margin-top:28px" data-reveal="up" data-delay="0.05">{eyebrow}</span>}
+    <h1 data-split>{title}</h1>
+    {lede && <p class="lede" data-reveal="up" data-delay="0.25">{lede}</p>}
+    {Astro.slots.has('default') && <div class="page-hero__actions" data-reveal="up" data-delay="0.35"><slot /></div>}
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(crumbLd)} />
+</section>

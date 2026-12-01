@@ -1,0 +1,28 @@
+---
+/**
+ * Native dialog shell; behaviour lives in src/scripts/dialogs.ts.
+ * `hash` makes the dialog deep-linkable: /page/#hash opens it (legacy popup anchors).
+ */
+import Icon from './Icon.astro';
+interface Props { id: string; title?: string; eyebrow?: string; class?: string; hash?: string; width?: string; labelledBy?: string }
+const { id, title, eyebrow, class: cls = '', hash, width, labelledBy } = Astro.props;
+const titleId = `${id}-title`;
+---
+<dialog id={id} class:list={['dialog', cls]} aria-labelledby={title ? titleId : labelledBy} data-dialog-hash={hash} style={width ? `--dialog-w:${width}` : undefined}>
+  <div class="dialog__panel">
+    {title ? (
+      <div class="dialog__head">
+        <div>
+          {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+          <h2 id={titleId} class="h3" style="margin-top:10px">{title}</h2>
+        </div>
+        <button class="dialog__close" type="button" data-dialog-close aria-label="Close"><Icon name="close" /></button>
+      </div>
+    ) : (
+      <button class="dialog__close" type="button" data-dialog-close aria-label="Close" style="position:absolute;top:14px;right:14px;z-index:2"><Icon name="close" /></button>
+    )}
+    <div class="dialog__body" data-dialog-stagger>
+      <slot />
+    </div>
+  </div>
+</dialog>

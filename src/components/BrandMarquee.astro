@@ -1,0 +1,26 @@
+---
+/** Continuous wall of brand logos; pauses on hover and stops under reduced motion. */
+import brandData from '../data/brands.json';
+import Media from './Media.astro';
+import { href } from '../lib/url';
+
+interface Props { duration?: number }
+const { duration = 70 } = Astro.props;
+const logos = [
+  ...brandData.brands.filter((b) => b.logo).map((b) => ({ name: b.name, logo: b.logo!, href: href(b.path), external: false })),
+  ...brandData.externalBrands.map((b) => ({ name: b.name, logo: b.logo, href: b.website, external: true })),
+];
+---
+<div class="marquee" style={`--duration:${duration}s`}>
+  <div class="marquee__track">
+    {[0, 1].map((copy) => (
+      <div class="marquee__group" aria-hidden={copy === 1 ? 'true' : undefined}>
+        {logos.map((l) => (
+          <a href={l.href} tabindex={copy === 1 ? -1 : undefined} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener' : undefined} aria-label={l.name}>
+            <Media src={l.logo} alt="" sizes="170px" max={480} />
+          </a>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>

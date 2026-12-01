@@ -1,0 +1,15 @@
+---
+import { href } from '../lib/url';
+import { pageHref } from '../lib/content';
+interface Props { base: string; current: number; total: number }
+const { base, current, total } = Astro.props;
+---
+{total > 1 && (
+  <nav class="pagination" aria-label="Pagination">
+    {current > 1 && <a href={href(pageHref(base, current - 1))} rel="prev">« Newer</a>}
+    {Array.from({ length: total }, (_, i) => i + 1).map((n) =>
+      n === current ? <span aria-current="page">{n}</span> : <a href={href(pageHref(base, n))}>{n}</a>,
+    )}
+    {current < total && <a href={href(pageHref(base, current + 1))} rel="next">Older »</a>}
+  </nav>
+)}

@@ -1,0 +1,150 @@
+---
+import { primaryNav, hardwareMenu } from '../config/nav';
+import { company } from '../config/site';
+import { href, isActive } from '../lib/url';
+import Icon from './Icon.astro';
+import Media from './Media.astro';
+
+const path = Astro.url.pathname;
+const socialIcon = { Facebook: 'facebook', Instagram: 'instagram', LinkedIn: 'linkedin' } as const;
+---
+<header class="site-header" data-state="top">
+  <div class="container site-header__inner">
+    <a class="brand-mark" href={href('/')} aria-label={`${company.name}, home`}>
+      <Media src={company.logo} alt="" sizes="82px" max={480} priority />
+      <span>Upper Canada Specialty Hardware</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <ul>
+        {primaryNav.map((item, i) => (
+          <li>
+            {item.columns ? (
+              <button class="primary-nav__link" type="button" aria-expanded="false" aria-controls={`mega-${i}`} data-mega-trigger aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                {item.label}<Icon name="chevron" />
+              </button>
+            ) : (
+              <a class="primary-nav__link" href={href(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>{item.label}</a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <button class="search-trigger" type="button" data-dialog-open="search-dialog" aria-label="Search the site">
+        <Icon name="search" /><span class="label">Search</span><span class="kbd">⌘K</span>
+      </button>
+      <div class="header-socials">
+        {company.socials.map((s) => (
+          <a class="icon-btn" href={s.href} target="_blank" rel="noopener" aria-label={`Follow on ${s.name}`}><Icon name={socialIcon[s.name]} /></a>
+        ))}
+      </div>
+      <a class="btn btn--brass btn--sm header-cta" href={href('/contact-us/')}>Ask an expert</a>
+      <button class="icon-btn menu-toggle" type="button" data-mobile-open aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu"><Icon name="menu" /></button>
+    </div>
+  </div>
+
+  {primaryNav.map((item, i) => item.columns && (
+    <div class="mega" id={`mega-${i}`} hidden>
+      {item.label === 'Residential' ? (
+        <div class="container mega__inner mega__inner--wide">
+          <div>
+            <a class="mega__col-title" href={href('/residential-hardware/hardware/')} data-mega-item>Hardware — view all</a>
+            <ul class="mega__hardware">
+              {hardwareMenu.map((c) => (
+                <li data-mega-item>
+                  <a href={href(c.href)}>{c.label}</a>
+                  <ul class="mega__sub mega__links">
+                    {c.children?.map((s) => <li><a href={href(s.href)}>{s.label}</a></li>)}
+                  </ul>
+                </li>
+              ))}
+              <li data-mega-item>
+                <a href={href('/residential-hardware/hardware/warehouse-inventory-sale/')}>Warehouse Sale</a>
+                <ul class="mega__sub mega__links"><li><a href={href('/residential-hardware/hardware/warehouse-inventory-sale/')}>Inventory blowout pricing</a></li></ul>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <a class="mega__col-title" href={href('/residential-hardware/ideas-inspiration/')} data-mega-item>Ideas &amp; Inspiration</a>
+            <ul class="mega__links">
+              {item.columns[1].links.map((l) => (
+                <li data-mega-item>
+                  <a href={href(l.href)}>{l.label}</a>
+                  {l.children && <ul class="mega__sub mega__links" style="padding-left:14px">{l.children.map((c) => <li><a href={href(c.href)}>{c.label}</a></li>)}</ul>}
+                </li>
+              ))}
+            </ul>
+            <a class="mega__feature" href={href('/residential-hardware/')} style="margin-top:24px;min-height:170px" data-mega-item>
+              <Media src="/2021/05/show-room.jpg" alt="" sizes="320px" max={960} />
+              <span class="mega__feature-body"><strong>Visit the Leaside showroom</strong><span>Toronto’s one-stop source since 1987</span></span>
+            </a>
+          </div>
+        </div>
+      ) : (
+        <div class="container mega__inner" style={`--cols:${item.columns.length}`}>
+          {item.columns.map((col) => (
+            <div>
+              <span class="mega__col-title" data-mega-item>{col.title}</span>
+              <ul class="mega__links">
+                {col.links.map((l) => (
+                  <li data-mega-item><a href={href(l.href)}>{l.label}{l.description && <small>{l.description}</small>}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          {Array.from({ length: Math.max(0, 3 - item.columns.length) }).map(() => <div aria-hidden="true" />)}
+          {item.feature ? (
+            <a class="mega__feature" href={href(item.feature.href)} data-mega-item>
+              <Media src={item.feature.image} alt="" sizes="320px" max={960} />
+              <span class="mega__feature-body"><strong>{item.feature.title}</strong><span>{item.feature.text}</span></span>
+            </a>
+          ) : <div aria-hidden="true" />}
+        </div>
+      )}
+    </div>
+  ))}
+</header>
+<div class="mega-backdrop" hidden></div>
+
+<div class="mobile-nav" id="mobile-nav" hidden role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="container mobile-nav__top">
+    <a class="brand-mark" href={href('/')}><Media src={company.logo} alt={company.name} sizes="72px" max={480} /></a>
+    <button class="icon-btn" type="button" data-mobile-close aria-label="Close menu"><Icon name="close" /></button>
+  </div>
+  <div class="container">
+    <ul class="mobile-nav__list">
+      {primaryNav.map((item, i) => (
+        <li>
+          <div class="mobile-nav__row">
+            <a href={href(item.href)}>{item.label}</a>
+            {item.columns && (
+              <button type="button" data-accordion aria-expanded="false" aria-controls={`m-panel-${i}`} aria-label={`${item.label} sections`}><Icon name="chevron" /></button>
+            )}
+          </div>
+          {item.columns && (
+            <div class="mobile-nav__panel" id={`m-panel-${i}`} hidden>
+              {item.columns.map((col) => (
+                <div>
+                  {col.href ? <a class="group-title" href={href(col.href)}>{col.title}</a> : <span class="group-title">{col.title}</span>}
+                  <ul>
+                    {col.links.map((l) => (
+                      <li><a href={href(l.href)}>{l.label}</a>{l.children && <ul style="padding:0 0 4px 14px">{l.children.map((c) => <li><a href={href(c.href)} style="font-size:.9rem;padding:4px 0">{c.label}</a></li>)}</ul>}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+    <div class="mobile-nav__foot">
+      <a class="btn btn--brass" href={href('/contact-us/')}>Ask an expert</a>
+      <div class="socials">
+        {company.socials.map((s) => <a href={s.href} target="_blank" rel="noopener" aria-label={`Follow on ${s.name}`}><Icon name={socialIcon[s.name]} /></a>)}
+      </div>
+    </div>
+  </div>
+</div>

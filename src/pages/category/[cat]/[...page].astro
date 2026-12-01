@@ -1,0 +1,19 @@
+---
+/** Category archives: /category/<cat>/ and /category/<cat>/page/<n>/. */
+import PostList from '../../../components/PostList.astro';
+import { allPosts, paginate, POSTS_PER_PAGE, postCategories } from '../../../lib/content';
+import seo from '../../../data/seo.json';
+
+export async function getStaticPaths() {
+  const posts = await allPosts();
+  return Object.keys(postCategories).flatMap((cat) => {
+    const pages = paginate(posts.filter((p) => p.data.categories.includes(cat as keyof typeof postCategories)), POSTS_PER_PAGE);
+    return pages.map((list, i) => ({ params: { cat, page: i === 0 ? undefined : `page/${i + 1}` }, props: { list, n: i + 1, total: pages.length } }));
+  });
+}
+const { cat } = Astro.params;
+const { list, n, total } = Astro.props;
+const c = postCategories[cat as keyof typeof postCategories];
+const legacy = (seo as Record<string, { title: string; description: string }>)[c.path];
+---
+<PostList posts={list} title={c.name} eyebrow="Category" seoTitle={legacy?.title || `${c.name} Archives - UCSH`} description={legacy?.description} base={c.path} page={n} pages={total} crumbs={[{ label: 'Blogs', href: '/blogs/' }, { label: c.name }]} activeCategory={cat} />

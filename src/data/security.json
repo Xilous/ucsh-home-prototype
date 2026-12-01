@@ -1,0 +1,314 @@
+{
+  "services": {
+    "path": "/home/security/services/",
+    "eyebrow": "Services",
+    "heading": "Knowledge and experience you can trust",
+    "intro": [
+      "We are passionate about offering consultative services that meet every customer’s unique needs. As Canada’s security experts, we provide our employees with comprehensive and ongoing training programs to ensure they always offer the latest advice, insights and solutions."
+    ],
+    "groups": [
+      {
+        "title": null,
+        "items": [
+          {
+            "id": "CCTV_recording_equipment",
+            "title": "CCTV & Recording Equipment",
+            "image": "/2021/02/camera.jpg",
+            "alt": "Security surveillance camera system",
+            "body": [
+              "Whether it’s a simple residential set up or a multi-point commercial or institutional masterpiece, we can provide you with a state-of-the-art CCTV system that lets you breathe easy 24/7/365. We provide interior, exterior, infrared and PTZ cameras, as well as a wide range of DVRs depending on the needs and goals of each individual client.",
+              "Consult with us today for a site survey and one of our security experts will review your site to determine your CCTV needs and provide you with a quote. We can integrate surveillance seamlessly with your security and automation systems or design the perfect stand-alone package to meet your security requirements."
+            ]
+          },
+          {
+            "id": "safety_security_consulting",
+            "title": "Safety & Security Consulting",
+            "image": "/2021/02/security.jpg",
+            "alt": "Security",
+            "body": [
+              "We provide expert safety and security consulting solutions to ensure the safety of your home or business. Our knowledgeable staff can help you develop a clear safety and security plan complete with proven strategies to protect every facet of your premises. Our consultants can also include insights into building and fire code compliance to ensure all applicable codes and statutes are met.",
+              "As the region’s security experts, we regularly assist the Hamilton Police Service to aid training officers in the crime prevention and break and enter units. This target hardening analysis helps officers understand how individuals and business owners can reduce their chances of being targeted by a crime of opportunity."
+            ]
+          },
+          {
+            "id": "access_control_systems",
+            "title": "Access Control Systems",
+            "image": "/2021/08/smart-card.jpg",
+            "alt": "Smart card access control system",
+            "body": [
+              "We provide access control systems that are flexible and scalable to fit any facility. These systems provide authentication and authorization into certain buildings or doorways, and are specifically designed to limit automobile or pedestrian traffic in high-profile areas that are susceptible to criminal activities. Our unique access control systems can also provide custom audit reports showing statuses of all past events related to specific doors. These systems can be linked to the time and attendance feature to track and record employee work shifts."
+            ]
+          },
+          {
+            "id": "lock_installation_service",
+            "title": "Lock Installation & Service",
+            "image": "/2021/03/Security_Door.jpg",
+            "alt": "Security Door",
+            "body": [
+              "We install, repair, replace and re-key locks and deadbolts. With services extended to residential, commercial and industrial clients, our service technicians are experts in their field and always ensure manufacturer instructions and templates are closely followed so there is never a warranty issue with a supplier. From providing site surveys to making recommendations for security upgrades applicable to your site layout and dynamic, our experts can problem-solve a wide range of potential issues and offer innovative solutions."
+            ]
+          },
+          {
+            "id": "preventative_maintenance_programs",
+            "title": "Preventative Maintenance Programs",
+            "image": "/2021/02/maintance.jpg",
+            "alt": "Maintance",
+            "body": [
+              "We offer preventive maintenance programs designed to save you money and increase the longevity of your doors, frames and hardware. Our preventative program includes inspecting, adjusting and lubricating all components of the door system and report on any problems or deficiencies that may require extra attention. Doors, frames, hinges, closers, power operators, locks, strike plates, electric strikes and mag locks, panic bars, weather-stripping and thresholds all combine to make the door opening system. Like anything else, these items should get regular attention to prevent them from failing to work when you need them most."
+            ]
+          }
+        ]
+      }
+    ],
+    "hero": "/2021/02/security-hero.jpg"
+  },
+  "products": {
+    "path": "/home/security/products/",
+    "eyebrow": "Products",
+    "heading": "",
+    "intro": [],
+    "groups": [
+      {
+        "title": "Door Hardware",
+        "items": [
+          {
+            "id": "door_peripherals",
+            "title": "Door Peripherals",
+            "image": "/2021/02/Door-Peripherals.jpg",
+            "alt": "Door Peripherals",
+            "body": [
+              "Our selection of door peripherals includes deadbolts, security chains, padlocks, door security guards and reinforcing plates to help support the safety and security of your home or business."
+            ]
+          },
+          {
+            "id": "door_locks",
+            "title": "Door Locks",
+            "image": "/2021/03/DOOR-LOCKS.jpg",
+            "alt": "DOOR LOCKS",
+            "body": [
+              "The right lock can greatly improve the safety of your home or business, and provide peace of mind for the people within. Choose from our vast selection to find the door lock that best suits your security, price and aesthetic requirements."
+            ]
+          },
+          {
+            "id": "door_closers",
+            "title": "Door Closers",
+            "image": "/2021/02/Door-Closers.jpg",
+            "alt": "Door Closers",
+            "body": [
+              "Door closers are useful in acting as a first point of security by securing the doors, keeping out pests and reducing energy consumption. We stock a range of door closers, from areas that enjoy everyday use such as in offices and residences to those that undergo heavy use such as in restaurants and retail shops."
+            ]
+          },
+          {
+            "id": "exit_devices",
+            "title": "Exit Devices",
+            "image": "/2021/02/Exit-Devices.jpg",
+            "alt": "Exit Devices",
+            "body": [
+              "Find the ideal exit device for your doors from our extensive selection. Our exit devices are designed to withstand years of wear and tear, reduce the need for maintenance on your door and greatly improve the safety and security of your exit."
+            ]
+          },
+          {
+            "id": "storefront_hardware",
+            "title": "Storefront Hardware",
+            "image": "/2021/02/Storefront-Hardware.jpg",
+            "alt": "Storefront Hardware",
+            "body": [
+              "Our range of storefront hardware solutions include mortise locks, levers & paddles, thresholds & flush bolts, offset pivots & intermediate pivots, and more."
+            ]
+          },
+          {
+            "id": "residential_access_hardware",
+            "title": "Residential Access Hardware",
+            "image": "/2021/02/Residential-Access-Hardware.jpg",
+            "alt": "Residential Access Hardware",
+            "body": [
+              "For the multi-residential market, we provide integrated solutions including entry doors, interior swing doors, interior sliding doors and door hardware products to provide easy-yet-secure access."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Security Hardware",
+        "items": [
+          {
+            "id": "padlocks",
+            "title": "Padlocks",
+            "image": "/2021/08/pad-lock.jpg",
+            "alt": "Pad lock",
+            "body": [
+              "Enjoy enhanced security for storage units, lockers and more. We offer a number of options to suit a variety of needs for personal and commercial uses."
+            ]
+          },
+          {
+            "id": "safety_lockout",
+            "title": "Safety Lockout",
+            "image": "/2021/08/Safety-Lockout.jpg",
+            "alt": "Safety Lockout",
+            "body": [
+              "Never open your door to uninvited visitors. See who’s on the other side with our safety lookout solutions. From supply to installation, we have your peace of mind covered."
+            ]
+          },
+          {
+            "id": "high_security_keys",
+            "title": "High Security Keys",
+            "image": "/2021/08/High-Security-Keys.jpg",
+            "alt": "High Security Keys",
+            "body": [
+              "Medeco builds on more than 50 years of lock engineering innovation to take security to the next level. Our Medeco high-security keys offer the ultimate protection against physical attack and unauthorized key duplication."
+            ]
+          },
+          {
+            "id": "accessories",
+            "title": "Accessories",
+            "image": "/2021/08/Accessories.jpg",
+            "alt": "Accessories",
+            "body": [
+              "Explore our wide range of security accessories to help keep your home or business safe and secure 24/7/365."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Electronic Security",
+        "items": [
+          {
+            "id": "CCTV_products",
+            "title": "CCTV Products",
+            "image": "/2021/08/cctv.jpg",
+            "alt": "Cctv",
+            "body": [
+              "Whether it’s a simple residential set up or a multi-point commercial or institutional masterpiece, we can provide you with a state-of-the-art CCTV system that lets you breathe easy 24/7/365. We provide interior, exterior, infrared and PTZ cameras, as well as a wide range of DVRs depending on the needs and goals of each individual client."
+            ]
+          },
+          {
+            "id": "alarmed_devices",
+            "title": "Alarmed Devices",
+            "image": "/2021/03/alarmed.jpg",
+            "alt": "Alarmed",
+            "body": [
+              "We offer an extensive selection of alarmed devices to create the perfect panic exit device for your business. The appropriate alarmed device can reduce the need for maintenance on your door and greatly improve building safety and security."
+            ]
+          },
+          {
+            "id": "access_controls",
+            "title": "Access Controls",
+            "image": "/2021/08/card-door-access-control.jpg",
+            "alt": "Card door access control",
+            "body": [
+              "Access controls are essential for ensuring the safety and security of any opening. Whether your home or business requires a keypad, electromagnetic lock or a door position switch, we can help you select right device to ensure your safety."
+            ]
+          },
+          {
+            "id": "automatic_swing",
+            "title": "Automatic Swing/Sliding Door Operators",
+            "image": "/2021/03/AUTOMATIC-SWING.jpg",
+            "alt": "AUTOMATIC SWING",
+            "body": [
+              "Our selection of automatic swing door operators and sliding door operators feature ultra-quiet operation and the latest modular designs to coordinate effortlessly with your unique decor. All our automatic door solutions are fully compliant with the latest Canadian accessibility standards and regulations."
+            ]
+          }
+        ]
+      }
+    ],
+    "hero": "/2021/02/security-hero.jpg"
+  },
+  "industries": {
+    "path": "/home/security/industries/",
+    "eyebrow": "Stay safe & secure",
+    "heading": "Your trusted security experts",
+    "intro": [
+      "Our security division offers trusted services for a broad range of customers, from residential and commercial to municipal and institutional. Our deep expertise and exposure to all industry verticals means we can offer the latest security solutions for your unique business or personal requirements."
+    ],
+    "groups": [
+      {
+        "title": null,
+        "items": [
+          {
+            "id": "commercial",
+            "title": "Commercial",
+            "image": "/2025/04/Security-Commercial.jpg",
+            "alt": "Security Commercial",
+            "body": [
+              "We have decades of experience working with medium- to large-scale commercial properties including national retailers, banks, manufacturers, restaurant chains and more. We can consult, troubleshoot and provide the level of security and access control needed to keep your premises compliant with building code requirements and help reduce losses due to theft."
+            ]
+          },
+          {
+            "id": "institutions",
+            "title": "Institutions",
+            "image": "/2021/03/Security_Institution.jpg",
+            "alt": "Security Institution",
+            "body": [
+              "Hospitals, school boards, places of worship, retirement residences, hotels, transit and other facilities with high occupancy levels have very different fire and building code requirements. It’s important to ensure all openings are functioning properly when they are needed in the event of an emergency. Exit devices, door closers, accessibility power door operators and peripherals are some of the areas of expertise that we can recommend and service. Electrified door hardware, electric strikes and maglocks are often used to meet certain objectives but at the same time the compliance of the fire and building code must be maintained when considering changes or upgrades."
+            ]
+          },
+          {
+            "id": "residential_owners",
+            "title": "Residential owners",
+            "image": "/2021/02/Residential-Owners.jpg",
+            "alt": "Residential Owners",
+            "body": [
+              "We can help you achieve any level of security you might require. From simple repairs and re-keying your door locks to supplying Medeco high-security locks and keys, we’re here to give you that extra peace of mind you desire.",
+              "We appreciate that aesthetics plays a large role in deciding what would look good on your home. Our experienced team can make recommendations from our designer door hardware offerings and assist you in achieving the right look. Changing your door hardware, cabinet hardware and bathroom hardware is a good solution for the home owner to refresh and update the look of their residence and increase property value.",
+              "We also offer keyless entry and programmable solutions which allow you the flexibility to give someone access without you being present. Additionally, we can recommend and install various types of cameras for you to visually monitor any activity around your residence. Live video streaming can also be viewed from a phone, tablet or computer."
+            ]
+          },
+          {
+            "id": "small_business",
+            "title": "Small Business",
+            "image": "/2021/08/Security-Small-Business.jpg",
+            "alt": "Security Small Business",
+            "body": [
+              "Over the years, we’ve built our reputation and growth on one principle: servicing our customers. We strive to help protect what is important to ensure peace of mind. We offer simple to complex integrated solutions that allow you to have eyes on your business from anywhere, at any time."
+            ]
+          },
+          {
+            "id": "target_hardening",
+            "title": "Target Hardening",
+            "image": "/2021/08/Security-Targets.jpg",
+            "alt": "Security Targets",
+            "body": [
+              "We look at all the likely means of entry into your premises and offer suggestions to reduce the likelihood of a break-in. We can also help you meet fire and building code compliance to alleviate any possible exposure to liability."
+            ]
+          },
+          {
+            "id": "repair_service",
+            "title": "Repair/ Service",
+            "image": "/2021/08/repair-services.jpg",
+            "alt": "Repair services",
+            "body": [
+              "Our technicians can repair/upgrade security products like door locks, door hinges and door closers on any type of door opening."
+            ]
+          },
+          {
+            "id": "access_control",
+            "title": "Access Control",
+            "image": "/2021/08/Access-Control.jpg",
+            "alt": "Access Control",
+            "body": [
+              "Easily manage employee access to your facility, or create specialized access for maintenance and cleaning crews."
+            ]
+          },
+          {
+            "id": "video",
+            "title": "Video",
+            "image": "/2021/08/CCTV-Products.jpg",
+            "alt": "CCTV Products",
+            "body": [
+              "We can install various types of cameras for you to visually monitor any activity around your business. Live video streaming can also be viewed from a phone, tablet or computer."
+            ]
+          },
+          {
+            "id": "high_security",
+            "title": "High Security",
+            "image": "/2021/08/pad-lock.jpg",
+            "alt": "Pad lock",
+            "body": [
+              "We recommend Medeco high-security locks and keys. This solution gives you the pick, drill and bump resistance that ordinary locks can’t. The Medeco lock offers complete key control and is registered to you."
+            ]
+          }
+        ]
+      }
+    ],
+    "hero": "/2021/02/security-hero.jpg"
+  }
+}

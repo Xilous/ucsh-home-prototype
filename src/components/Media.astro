@@ -1,0 +1,32 @@
+---
+/**
+ * Responsive image for a media key ("/2021/02/res.jpg"). Renders nothing when the key is
+ * unknown, so a missing legacy image never shows as a broken icon.
+ */
+import { resolveMedia } from '../lib/media';
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = Omit<HTMLAttributes<'img'>, 'src' | 'srcset' | 'width' | 'height'> & {
+  src: string | null | undefined;
+  alt?: string;
+  sizes?: string;
+  max?: number;
+  priority?: boolean;
+};
+const { src, alt = '', sizes = '100vw', max = 1600, priority = false, ...rest } = Astro.props;
+const m = resolveMedia(src, max);
+---
+{m && (
+  <img
+    src={m.src}
+    srcset={m.srcset}
+    sizes={m.srcset ? sizes : undefined}
+    width={m.width}
+    height={m.height}
+    alt={alt}
+    loading={priority ? 'eager' : 'lazy'}
+    decoding={priority ? 'sync' : 'async'}
+    fetchpriority={priority ? 'high' : undefined}
+    {...rest}
+  />
+)}

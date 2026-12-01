@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { href } from '../lib/url';
+
+const links = [
+  { label: 'Residential hardware', href: '/residential-hardware/hardware/' },
+  { label: 'Commercial', href: '/home/commercial/' },
+  { label: 'Security', href: '/home/security/' },
+  { label: 'Blog', href: '/blogs/' },
+  { label: 'Contact us', href: '/contact-us/' },
+];
+---
+<Base title="Page not found | Upper Canada Specialty Hardware" hero={false} noindex>
+  <script is:inline>
+    // Recover legacy URLs: mixed case, and old /home/residential/… paths not in the redirect table.
+    (function () {
+      var base = document.documentElement.dataset.base.replace(/\/$/, '');
+      var p = location.pathname.slice(base.length);
+      var next = p.toLowerCase()
+        .replace(/^\/home\/residential-hardware\//, '/residential-hardware/')
+        .replace(/^\/home\/residential\//, '/residential-hardware/');
+      if (next !== p) location.replace(base + next + location.search + location.hash);
+    })();
+  </script>
+  <section class="section" style="min-height:70vh;display:grid;align-items:center;padding-top:calc(var(--header-h) + 48px)">
+    <div class="container--narrow stack" style="--stack:22px">
+      <span class="eyebrow">Error 404</span>
+      <h1 class="h1" data-split>This door doesn’t open anywhere.</h1>
+      <p class="lede">The page you requested could not be found. Try searching, or pick up from one of these:</p>
+      <form class="search-band__form" role="search" action={href('/search/')} method="get">
+        <label class="visually-hidden" for="nf-search">Search</label>
+        <input class="input" id="nf-search" type="search" name="q" placeholder="Search here…" />
+        <button class="btn" type="submit" aria-label="Search"><Icon name="search" /></button>
+      </form>
+      <ul class="chips">{links.map((l) => <li style="border:0;padding:0"><a class="chip" href={href(l.href)}>{l.label}</a></li>)}</ul>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,17 @@
+---
+interface Props { eyebrow?: string; title: string; lede?: string; split?: boolean; id?: string; level?: 'h2' | 'h3' }
+const { eyebrow, title, lede, split = false, id, level = 'h2' } = Astro.props;
+const Tag = level;
+---
+<header class:list={['section-head', { 'section-head--split': split }]}>
+  <div class="stack" style="--stack:18px">
+    {eyebrow && <span class="eyebrow" data-reveal="up">{eyebrow}</span>}
+    <Tag id={id} class="h2" data-split>{title}</Tag>
+  </div>
+  {(lede || Astro.slots.has('default')) && (
+    <div data-reveal="up" data-delay="0.15">
+      {lede && <p class="lede">{lede}</p>}
+      <slot />
+    </div>
+  )}
+</header>

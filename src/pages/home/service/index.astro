@@ -1,0 +1,72 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Media from '../../../components/Media.astro';
+import Icon from '../../../components/Icon.astro';
+import AskExpert from '../../../components/AskExpert.astro';
+import { href } from '../../../lib/url';
+
+const commercial = [
+  { title: 'Installation', text: 'New hardware, replacement and retrofit, door and frame installation and more.' },
+  { title: 'Maintenance', text: 'Monthly service to ensure your fixtures consistently perform at their peak.' },
+  { title: 'Repair', text: 'Fix damaged or faulty door hardware, and adjust existing fixtures to ensure smooth operation.' },
+  { title: 'Locksmith', text: 'Key cutting, re-keying and lock repair.' },
+];
+---
+<Base>
+  <PageHero title="Service is our specialty" eyebrow="Service" lede="Quality and care in everything we touch." image="/2025/01/Service-Hero-BG-2.jpg" crumbs={[{ label: 'Service' }]}>
+    <a class="btn btn--brass" href={href('/contact-us/?inquiry=service')}>Request a service call <Icon name="arrow" class="arrow" /></a>
+  </PageHero>
+
+  <section class="section">
+    <div class="container split">
+      <div class="stack" style="--stack:22px">
+        <span class="eyebrow" data-reveal="up">The hardware specialists</span>
+        <h2 class="h2" data-split>No job is ever too small or too large</h2>
+        <p class="lede" data-reveal="up">You can always trust the hardware specialists. We offer a range of repair and maintenance services to both our commercial and residential customers to ensure your equipment always performs at its peak.</p>
+        <p class="muted" data-reveal="up">Every job is completed by an experienced hardware specialist. We pride ourselves on always getting the job right and paying attention to every last detail.</p>
+      </div>
+      <div class="media-frame media-frame--wide" data-reveal="mask"><Media src="/2025/01/service-2.jpg" alt="Industrial workshop with multiple workstations, metal fabrication tables, and organized shelving used for hardware preparation and assembly." sizes="(min-width: 900px) 50vw, 100vw" /></div>
+    </div>
+  </section>
+
+  <section class="section on-dark">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack" style="--stack:16px">
+          <span class="eyebrow" data-reveal="up">01 — Commercial</span>
+          <h2 class="h2" data-split>Our passion for hardware sets us apart</h2>
+        </div>
+        <p class="lede" data-reveal="up">We offer a range of customizable services to meet your exact needs, supporting institutions and businesses throughout the Greater Toronto Area.</p>
+      </div>
+      <div class="grid" style="--min:240px;--grid-gap:0" data-reveal-group>
+        {commercial.map((c, i) => (
+          <div class="stack" style="--stack:12px;padding:28px 26px 32px;border-left:1px solid var(--line-dark)">
+            <span class="eyebrow"><span class="num">{String(i + 1).padStart(2, '0')}</span></span>
+            <h3 class="h3">{c.title}</h3>
+            <p style="color:rgb(255 253 249 / .72)">{c.text}</p>
+          </div>
+        ))}
+      </div>
+      <div class="split" style="margin-top:clamp(40px,5vw,64px);align-items:center">
+        <p class="muted" style="color:rgb(255 253 249 / .72)" data-reveal="up">Our service team includes unionized installers, and we provide Reliable &amp; Secret Clearance Security Status where required.</p>
+        <div data-reveal="up"><a class="btn btn--brass" href={href('/contact-us/?inquiry=service')}>Request a service call <Icon name="arrow" class="arrow" /></a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div class="media-frame media-frame--tall" data-reveal="mask"><Media src="/2025/01/service-1.jpg" alt="Technician using a handheld power tool to work on a metal panel at a fabrication station inside a hardware workshop" sizes="(min-width: 900px) 45vw, 100vw" /></div>
+      <div class="stack" style="--stack:22px">
+        <span class="eyebrow" data-reveal="up">02 — Residential</span>
+        <h2 class="h2" data-split>Peace of mind is key</h2>
+        <p class="lede" data-reveal="up">We provide a range of locksmith, installation and repair services for homeowners across the GTA.</p>
+        <p class="muted" data-reveal="up">Services include key cutting and re-keying, and repairing locks, hardware and more. We will also gladly install not just any of the residential hardware products we carry, but virtually all makes and models; door installation services are also available.</p>
+        <div data-reveal="up"><a class="btn" href={href('/contact-us/?inquiry=service')}>Request a service call <Icon name="arrow" class="arrow" /></a></div>
+      </div>
+    </div>
+  </section>
+
+  <AskExpert />
+</Base>

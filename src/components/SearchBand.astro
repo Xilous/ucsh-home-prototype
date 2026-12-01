@@ -1,0 +1,21 @@
+---
+/** "What can we help you find?" — the legacy in-page search form, now feeding site search. */
+import Icon from './Icon.astro';
+import { href } from '../lib/url';
+interface Props { lede?: string }
+const { lede = 'Canada’s most comprehensive lineup of hardware products and solutions at your fingertips.' } = Astro.props;
+---
+<section class="search-band section--tight">
+  <div class="container split" style="align-items:center">
+    <div class="stack" style="--stack:14px">
+      <span class="eyebrow" data-reveal="up">Search</span>
+      <h2 class="h3" style="font-size:var(--step-3)" data-split>What can we help you find?</h2>
+      <p class="muted" data-reveal="up">{lede}</p>
+    </div>
+    <form class="search-band__form" role="search" action={href('/search/')} method="get" data-reveal="up" data-delay="0.1">
+      <label class="visually-hidden" for={`band-search-${Astro.url.pathname.length}`}>Search the site</label>
+      <input class="input" id={`band-search-${Astro.url.pathname.length}`} type="search" name="q" placeholder="Search here…" required />
+      <button class="btn" type="submit" aria-label="Search"><Icon name="search" /></button>
+    </form>
+  </div>
+</section>

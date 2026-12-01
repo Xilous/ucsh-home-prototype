@@ -1,0 +1,35 @@
+---
+/** Security subpages: tile pages whose tiles open detail dialogs, and the maintenance page. */
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import DetailTiles from '../../../components/DetailTiles.astro';
+import AskExpert from '../../../components/AskExpert.astro';
+import ServicePage from '../../../components/ServicePage.astro';
+import security from '../../../data/security.json';
+import services from '../../../data/services.json';
+
+export function getStaticPaths() {
+  return ['services', 'products', 'industries', 'preventative-maintenance-programs'].map((slug) => ({ params: { slug } }));
+}
+const { slug } = Astro.params;
+const t = (security as Record<string, any>)[slug];
+const meta: Record<string, { title: string; eyebrow: string; lede?: string }> = {
+  services: { title: 'Knowledge and experience you can trust', eyebrow: 'Services' },
+  products: { title: 'Security hardware and systems', eyebrow: 'Products', lede: 'Door hardware, security hardware and electronic security: supplied, installed and serviced by our specialists.' },
+  industries: { title: 'Your trusted security experts', eyebrow: 'Industries' },
+};
+const m = meta[slug];
+---
+{slug === 'preventative-maintenance-programs' ? (
+  <ServicePage page={(services as any)['preventative-maintenance-programs']} eyebrow="Security" crumbs={[{ label: 'Security', href: '/home/security/' }, { label: 'Preventative Maintenance Programs' }]} />
+) : (
+  <Base>
+    <PageHero title={m.title} eyebrow={m.eyebrow} lede={m.lede || t.intro.join(' ')} image={t.hero} crumbs={[{ label: 'Security', href: '/home/security/' }, { label: m.eyebrow }]} short />
+    <section class="section">
+      <div class="container">
+        <DetailTiles groups={t.groups} eyebrow={m.eyebrow} />
+      </div>
+    </section>
+    <AskExpert image="/2021/08/ask-an-expert.jpg" cta="Learn more" />
+  </Base>
+)}

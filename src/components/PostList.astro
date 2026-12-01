@@ -1,0 +1,46 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from './PageHero.astro';
+import PostCard from './PostCard.astro';
+import Pagination from './Pagination.astro';
+import AskExpert from './AskExpert.astro';
+import { href } from '../lib/url';
+import { postCategories } from '../lib/content';
+
+interface Props {
+  posts: CollectionEntry<'posts'>[];
+  title: string;
+  eyebrow: string;
+  lede?: string;
+  base: string;
+  page: number;
+  pages: number;
+  crumbs: { label: string; href?: string }[];
+  seoTitle?: string;
+  description?: string;
+  activeCategory?: string;
+}
+const { posts, title, eyebrow, lede, base, page, pages, crumbs, seoTitle, description, activeCategory } = Astro.props;
+const pageTitle = seoTitle ? (page > 1 ? `${seoTitle} – Page ${page}` : seoTitle) : undefined;
+---
+<Base title={pageTitle} description={description}>
+  <PageHero title={title} eyebrow={eyebrow} lede={lede} image="/2026/07/myoh-1.png" crumbs={crumbs} short />
+  <section class="section">
+    <div class="container">
+      <nav aria-label="Blog categories" style="margin-bottom:clamp(32px,4vw,56px)" data-reveal="up">
+        <ul class="chips">
+          <li style="border:0;padding:0"><a class="chip" href={href('/blogs/')} aria-pressed={!activeCategory ? 'true' : 'false'}>All articles</a></li>
+          {Object.entries(postCategories).map(([slug, c]) => (
+            <li style="border:0;padding:0"><a class="chip" href={href(c.path)} aria-pressed={activeCategory === slug ? 'true' : 'false'}>{c.name}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <div class="grid" style="--min:300px;--grid-gap:56px 28px" data-reveal-group data-stagger="0.05">
+        {posts.map((p, i) => <PostCard post={p} priority={page === 1 && i < 3} />)}
+      </div>
+      <Pagination base={base} current={page} total={pages} />
+    </div>
+  </section>
+  <AskExpert />
+</Base>

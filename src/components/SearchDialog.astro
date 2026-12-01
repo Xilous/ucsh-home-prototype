@@ -1,0 +1,29 @@
+---
+import { href } from '../lib/url';
+import Icon from './Icon.astro';
+const suggestions = [
+  { label: 'Emtek', href: '/residential-hardware/hardware/emtek/' },
+  { label: 'Cabinet hardware', href: '/residential-hardware/hardware/cabinet-hardware/' },
+  { label: 'Access control', href: '/home/security/services/#access_control_systems' },
+  { label: 'Hardware schedules', href: '/home/commercial/hardware-schedules/' },
+  { label: 'Warehouse sale', href: '/residential-hardware/hardware/warehouse-inventory-sale/' },
+];
+---
+<dialog id="search-dialog" class="dialog search-dialog" aria-label="Search the site">
+  <div class="dialog__panel">
+    <form class="search-input-wrap" role="search" action={href('/search/')} method="get">
+      <Icon name="search" />
+      <label class="visually-hidden" for="site-search-input">Search</label>
+      <input id="site-search-input" type="search" name="q" placeholder="Search products, brands, services, articles…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="search-results" />
+      <button class="dialog__close" type="button" data-dialog-close aria-label="Close search"><Icon name="close" /></button>
+    </form>
+    <ul class="search-results" id="search-results" role="listbox"></ul>
+    <p class="search-empty" hidden></p>
+    <div class="search-foot">
+      <span>Try:
+        {suggestions.map((s, i) => <>{i > 0 && ', '}<a href={href(s.href)}>{s.label}</a></>)}
+      </span>
+      <span aria-hidden="true">↑↓ to move · ↵ to open · esc to close</span>
+    </div>
+  </div>
+</dialog>

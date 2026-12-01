@@ -1,0 +1,27 @@
+---
+/**
+ * "Product Info Request" — the legacy Popup Builder popup with Gravity Form 2.
+ * Fields match the legacy form. Open it with any element carrying
+ * data-dialog-open="product-info" (add data-context-product="…" to prefill details).
+ */
+import Dialog from './Dialog.astro';
+import { forms } from '../config/site';
+---
+<Dialog id="product-info" title="Product Info Request" eyebrow="Pricing · availability · delivery" hash="product-info-request" width="660px">
+  <p class="muted">Have one of our experts help you with product pricing, availability and delivery. Please send the following details:</p>
+  <p class="form-note">Required fields are marked with an asterisk (<span class="req">*</span>)</p>
+  <form class="form" data-site-form data-subject="Product Info Request" data-endpoint={forms.endpoint || undefined} data-fallback={forms.fallbackEmail} data-success="Thank you. One of our experts will be in touch about pricing, availability and delivery." style="margin-top:22px">
+    <div class="form-row">
+      <label class="field"><span>First Name <span class="req">*</span></span><input name="first_name" autocomplete="given-name" placeholder="John" required /></label>
+      <label class="field"><span>Last Name <span class="req">*</span></span><input name="last_name" autocomplete="family-name" placeholder="Smith" required /></label>
+    </div>
+    <div class="form-row">
+      <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" placeholder="(000) 000-0000" /></label>
+      <label class="field"><span>Email <span class="req">*</span></span><input name="email" type="email" autocomplete="email" placeholder="myname@email.com" required /></label>
+    </div>
+    <label class="field"><span>Details</span><textarea name="details" data-label="Details" placeholder="Add details like supplier name, product, part number or copy and paste a link to the item from the supplier site."></textarea></label>
+    <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+    <p class="form-status" data-form-status role="status" hidden></p>
+    <div><button class="btn" type="submit">Submit</button></div>
+  </form>
+</Dialog>

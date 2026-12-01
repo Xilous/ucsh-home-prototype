@@ -1,0 +1,50 @@
+{
+  "hardware-schedules": {
+    "path": "/home/commercial/hardware-schedules/",
+    "title": "Hardware Schedules",
+    "image": {
+      "src": "/2021/08/hardware-schedules2.png",
+      "alt": "Hardware schedules2"
+    },
+    "body": [
+      "A detailed hardware schedule is at the heart of any order. A meticulously designed schedule outlines the myriad hardware requirements for all the doors in a plan by finish, function, door tag, jamb details and more.",
+      "We will gladly coordinate a hardware schedule based on your door schedule to note hardware requirements and all the other fine details that go into a successful build. As part of this service, we will provide detailed product specification sheets for all the hardware functions listed in the schedule. Consult with us to develop your hardware schedule with your order."
+    ],
+    "cta": {
+      "text": "Contact Us",
+      "href": "/contact-us/"
+    },
+    "hero": "/2021/02/commercial-hero-bg.jpg"
+  },
+  "security-audits": {
+    "path": "/home/commercial/security-audits/",
+    "title": "Security Audits",
+    "image": {
+      "src": "/2021/08/security-audits2.png",
+      "alt": "Security audits2"
+    },
+    "body": [
+      "We provide expert security risk and consulting solutions to ensure the safety of your company’s valued assets. Our knowledgeable staff can help you develop a clear safety and security plan complete with proven strategies to protect every facet of your business. Our security audit can also include insights into building and fire code compliance to ensure all applicable codes and statutes are met. Not only does this keep the building safe, but also protects your business against any potential liabilities.",
+      "As the region’s security experts, we regularly assist the Hamilton Police Service to aid training officers in the crime prevention and break and enter units. This target hardening analysis helps officers understand how individuals and commercial business owners can reduce their chances of being targeted by a crime of opportunity.",
+      "Consult with us to provide insights and analysis into your safety and security needs."
+    ],
+    "cta": {
+      "text": "Contact Us",
+      "href": "/contact-us/"
+    },
+    "hero": "/2021/02/commercial-hero-bg.jpg"
+  },
+  "preventative-maintenance-programs": {
+    "path": "/home/security/preventative-maintenance-programs/",
+    "title": "Preventative Maintenance Programs",
+    "image": {
+      "src": "/2021/08/preventative-maintence-bg.png",
+      "alt": "Preventative maintence bg"
+    },
+    "body": [
+      "Our preventative maintenance programs help clients save time, money and headache by proactively addressing problems before they occur. In consultation with you, we can develop a service schedule that fits your business needs – including after hours and weekend service calls if required. We’ve found that by making regular adjustments and testing functionality, most issues never arise while increasing the longevity of your door and hardware systems."
+    ],
+    "cta": null,
+    "hero": "/2021/02/second_slide_bg.jpg"
+  }
+}

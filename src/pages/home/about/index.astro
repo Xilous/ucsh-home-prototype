@@ -1,0 +1,88 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Media from '../../../components/Media.astro';
+import Icon from '../../../components/Icon.astro';
+import AskExpert from '../../../components/AskExpert.astro';
+import { href } from '../../../lib/url';
+import { company } from '../../../config/site';
+
+const divisions = [
+  { n: '01', title: 'Commercial division', text: 'Hardware specification, scheduling, supply and consulting for projects of every scope and size.', href: '/home/commercial/' },
+  { n: '02', title: 'Residential division', text: 'Canada’s most extensive portfolio of architectural hardware, in our Leaside showroom.', href: '/residential-hardware/' },
+  { n: '03', title: 'Security division', text: 'Design, installation and maintenance of technology-based security systems.', href: '/home/security/' },
+  { n: '04', title: 'Upper Canada Installation', text: 'Full-service installation for commercial projects; a Local 27 registered company.', href: '/home/commercial/installation-services/' },
+];
+---
+<Base>
+  <PageHero title="Company Overview" eyebrow="About" lede={company.tagline} image="/2025/01/Service-Hero-BG-2.jpg" crumbs={[{ label: 'About' }]} />
+
+  <section class="section">
+    <div class="container split" style="align-items:start">
+      <div class="media-frame media-frame--tall" data-reveal="mask"><Media src="/2021/08/company-overview.png" alt="Company overview" sizes="(min-width: 900px) 45vw, 100vw" /></div>
+      <div class="stack" style="--stack:24px">
+        <span class="eyebrow" data-reveal="up">Since 1987</span>
+        <h2 class="h2" data-split>Your upper hand in hardware</h2>
+        <div class="prose" data-reveal="up">
+          <p>Upper Canada Specialty Hardware (UCSH) opened its doors in 1987 with a vision to offer the highest quality, most stylish hardware for clients with discerning tastes. The company quickly established a reputation for providing exceptional quality products, complemented by superior product knowledge and impeccable customer service.</p>
+          <p>Over the years, UCSH has evolved into a family of companies that includes a commercial division, a residential division and a security division, plus Upper Canada Installation services. The UCSH leadership team has many years of combined experience in commercial and residential hardware, and the company employs over 150 people in locations across Canada with over 100,000 square feet of showroom, warehouse and installation facilities.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-dark">
+    <div class="container">
+      <div class="grid" style="--min:250px;--grid-gap:0" data-reveal-group>
+        {divisions.map((d) => (
+          <a href={href(d.href)} class="tile" style="padding:32px 28px 36px;border-left:1px solid var(--line-dark);text-decoration:none;display:grid;gap:14px;align-content:start">
+            <span class="eyebrow"><span class="num">{d.n}</span></span>
+            <span class="tile__title" style="font-size:var(--step-2)">{d.title}</span>
+            <span style="color:rgb(255 253 249 / .7);font-size:.95rem">{d.text}</span>
+            <span class="link" style="color:var(--brass);margin-top:6px">Explore <Icon name="arrow" class="arrow" /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div class="stack" style="--stack:24px">
+        <span class="eyebrow" data-reveal="up">Mission statement</span>
+        <blockquote class="h2" style="font-style:italic;font-size:var(--step-3);line-height:1.2" data-split>“To be Canada’s first choice for consultation, supply, installation and service of residential and commercial doors and hardware, and security solutions.”</blockquote>
+        <p class="muted" data-reveal="up">We endeavour to meet this goal through the relentless pursuit of excellence in everything we do. Our commitment to excellence is embodied in the strong relationships we’ve maintained with our business partners. We are confident we can enjoy continued success by recognizing that our UCSH team is our most important asset, and through an unwavering focus on continual improvement so that we may always overdeliver in all facets of quality, reliability and integrity.</p>
+      </div>
+      <div class="media-frame media-frame--tall" data-reveal="mask"><Media src="/2021/07/mission.jpg" alt="Mission" sizes="(min-width: 900px) 45vw, 100vw" /></div>
+    </div>
+  </section>
+
+  <section class="section on-paper-2">
+    <div class="container split">
+      <div class="media-frame media-frame--tall" data-reveal="mask"><Media src="/2021/08/careers.jpg" alt="Careers" sizes="(min-width: 900px) 45vw, 100vw" /></div>
+      <div class="stack" style="--stack:22px">
+        <span class="eyebrow" data-reveal="up">Careers</span>
+        <h2 class="h2" data-split>Join our team</h2>
+        <p class="lede" data-reveal="up">We are currently enjoying significant growth and are looking for the best and brightest, most passionate and compassionate individuals to complement our team. Become a part of the ever-expanding construction and design industry and forge your future today.</p>
+        <div data-reveal="up"><a class="btn" href={href('/careers/')}>See opportunities <Icon name="arrow" class="arrow" /></a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div class="stack" style="--stack:22px">
+        <span class="eyebrow" data-reveal="up">Sustainability</span>
+        <h2 class="h2" data-split>FSC® Certified Chain-of-Custody</h2>
+        <p class="lede" data-reveal="up">We are proud to have met the Forest Stewardship Council® (FSC) 10 principles and criteria for responsible forest management.</p>
+        <div class="btn-row" data-reveal="up">
+          <a class="btn" href={href('/files/2023/11/FSC-Certificate.pdf')} target="_blank" rel="noopener"><Icon name="file" /> See our certificate</a>
+          <a class="link" href="https://ca.fsc.org/ca-en/what-is-fsc/fsc-certified-forests" target="_blank" rel="noopener">Learn more <Icon name="arrow-up-right" class="arrow" /></a>
+        </div>
+      </div>
+      <div class="media-frame" style="aspect-ratio:1" data-reveal="mask"><Media src="/2023/11/FSC_2.jpg" alt="FSC" sizes="(min-width: 900px) 45vw, 100vw" /></div>
+    </div>
+  </section>
+
+  <AskExpert />
+</Base>

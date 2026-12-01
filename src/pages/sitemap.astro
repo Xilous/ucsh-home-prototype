@@ -1,0 +1,60 @@
+---
+/** Human-readable site map (the footer's "Site Map"; the XML index is /sitemap_index.xml). */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { href } from '../lib/url';
+import { allPosts, allCaseStudies } from '../lib/content';
+import hardware from '../data/hardware.json';
+import brandData from '../data/brands.json';
+import categories from '../data/case-study-categories.json';
+
+type L = { label: string; href: string };
+const posts = await allPosts();
+const cases = await allCaseStudies();
+const policies = await getCollection('policies');
+const groups: { title: string; links: L[] }[] = [
+  { title: 'Company', links: [
+    { label: 'Home', href: '/' }, { label: 'Company Overview', href: '/home/about/' }, { label: 'Careers', href: '/careers/' },
+    { label: 'Service', href: '/home/service/' }, { label: 'Contact Us', href: '/contact-us/' }, { label: 'Search', href: '/search/' },
+    { label: 'Holiday Giveaway', href: '/holidaygiveaway/' },
+  ] },
+  { title: 'Commercial', links: [
+    { label: 'Commercial Hardware', href: '/home/commercial/' },
+    ...[['Hardware Schedules', 'hardware-schedules'], ['Security Audits', 'security-audits'], ['Hospitals', 'hospitals'], ['Schools', 'school'], ['Commercial / Mixed Use', 'commercial-mixed-use'], ['Institutional', 'institutional'], ['Installation Services', 'installation-services'], ['Access Control Services', 'access-control-services']].map(([label, s]) => ({ label, href: `/home/commercial/${s}/` })),
+  ] },
+  { title: 'Security', links: [
+    { label: 'Security', href: '/home/security/' }, { label: 'Services', href: '/home/security/services/' }, { label: 'Products', href: '/home/security/products/' },
+    { label: 'Industries', href: '/home/security/industries/' }, { label: 'Preventative Maintenance Programs', href: '/home/security/preventative-maintenance-programs/' },
+  ] },
+  { title: 'Residential', links: [
+    { label: 'Residential Hardware', href: '/residential-hardware/' }, { label: 'Hardware', href: '/residential-hardware/hardware/' },
+    ...hardware.categories.map((c) => ({ label: c.navLabel, href: c.path })),
+    { label: 'Warehouse Inventory Sale', href: '/residential-hardware/hardware/warehouse-inventory-sale/' },
+    { label: 'Ideas & Inspiration', href: '/residential-hardware/ideas-inspiration/' },
+    { label: 'Partner Designers', href: '/residential-hardware/ideas-inspiration/partner-designers/' },
+    { label: 'Partner Contractors', href: '/residential-hardware/ideas-inspiration/partner-contractors/' },
+    { label: 'Videos', href: '/residential-hardware/videos/' },
+  ] },
+  { title: 'Brands', links: brandData.brands.map((b) => ({ label: b.name, href: b.path })).sort((a, b) => a.label.localeCompare(b.label)) },
+  { title: 'Projects', links: [
+    ...Object.entries(categories).map(([k, v]) => ({ label: v.label, href: `/case_study_category/${k}/` })),
+    ...cases.map((c) => ({ label: c.data.title, href: `/case_studies/${c.id}/` })),
+  ] },
+  { title: 'Articles', links: [{ label: 'All articles', href: '/blogs/' }, ...posts.map((p) => ({ label: p.data.title, href: `/${p.id}/` }))] },
+  { title: 'Policies', links: policies.map((p) => ({ label: p.data.title, href: p.data.path })) },
+];
+---
+<Base title="Site Map | Upper Canada Specialty Hardware" description="Every page on the Upper Canada Specialty Hardware website.">
+  <PageHero title="Site Map" eyebrow="Every page" crumbs={[{ label: 'Site Map' }]} short />
+  <section class="section">
+    <div class="container" style="columns:3 280px;column-gap:48px">
+      {groups.map((g) => (
+        <div style="break-inside:avoid;margin-bottom:40px">
+          <h2 class="eyebrow" style="margin-bottom:14px">{g.title}</h2>
+          <ul style="list-style:none;padding:0;display:grid;gap:6px">{g.links.map((l) => <li><a href={href(l.href)} style="text-decoration:none">{l.label}</a></li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
