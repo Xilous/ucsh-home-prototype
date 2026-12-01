@@ -69,7 +69,7 @@ const brands = [
   <section class="section">
     <div class="container">
       <SectionHead eyebrow="What we do" title="Protection, from the door up" split lede="Explore our security services, the products we supply and install, and the industries we protect." />
-      <div class="xpanels" data-expand-panels data-reveal="up">
+      <div class="xpanels rail-m" data-expand-panels data-reveal="up">
         {panels.map((p) => (
           <a class="xpanel" href={href(p.href)} data-panel>
             <Media src={p.image} alt={p.alt} sizes="(min-width: 900px) 60vw, 100vw" max={1600} />
@@ -86,6 +86,7 @@ const brands = [
           </a>
         ))}
       </div>
+      <div class="rail-m__progress" aria-hidden="true"><i></i></div>
     </div>
   </section>
 
@@ -163,6 +164,10 @@ const brands = [
   .xpanel__shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(14 14 13 / 0.92) 0%, rgb(14 14 13 / 0.45) 55%, rgb(14 14 13 / 0.25) 100%); }
   .xpanel__index { position: absolute; top: 22px; left: 24px; font-size: 0.74rem; letter-spacing: 0.2em; color: rgb(255 253 249 / 0.75); }
   .xpanel__body { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 14px; padding: clamp(22px, 2.6vw, 36px); }
+  /* Stacked (and in the phone swipe row), a panel grows with its content: pinned to the bottom
+     of a fixed-height card, a long description pushed the title out through the top. */
+  .xpanels:not(.is-interactive) .xpanel { display: flex; flex-direction: column; justify-content: flex-end; }
+  .xpanels:not(.is-interactive) .xpanel__body { position: relative; padding-top: 72px; }
   .xpanel__title { font-family: var(--font-display); font-size: var(--step-3); line-height: 1; }
   .xpanel__more { display: grid; gap: 14px; }
   .xpanel__text { max-width: 44ch; color: rgb(255 253 249 / 0.8); }

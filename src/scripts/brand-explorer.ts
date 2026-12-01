@@ -53,6 +53,12 @@ export function initBrandExplorer(root: HTMLElement) {
 
   for (const b of buttons) {
     b.addEventListener('click', () => {
+      // On phones the filters are one sideways row: bring the chosen one fully into view.
+      const row = b.parentElement!;
+      if (row.scrollWidth > row.clientWidth) {
+        const left = b.offsetLeft - row.offsetLeft - (row.clientWidth - b.offsetWidth) / 2;
+        row.scrollTo({ left, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
       // Queue clicks so a quick second click waits for the first re-flow.
       busy = busy.then(() => apply(b.dataset.filter!, b));
     });

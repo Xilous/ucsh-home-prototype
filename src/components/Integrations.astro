@@ -49,6 +49,30 @@ const cfg = {
       load(cfg.chat.loader, { 'data-resources-url': cfg.chat.resourcesUrl, 'data-widget-id': cfg.chat.widgetId });
     };
     var idle = function () { ('requestIdleCallback' in w) ? w.requestIdleCallback(chat, { timeout: 4000 }) : setTimeout(chat, 2500); };
-    if (d.readyState === 'complete') idle(); else w.addEventListener('load', idle);
+    // On a phone the widget's greeting bubble spans most of the screen and covered the first
+    // screen's call to action, so there it waits until the visitor scrolls past most of the
+    // first screen, or 15 seconds, whichever comes first. A page can name an element the chat
+    // should wait past instead ([data-chat-after], the contact form): then it loads once the
+    // visitor has scrolled beyond that element, with no time limit, so it never covers a form
+    // being filled in.
+    var start = function () {
+      if (!w.matchMedia('(max-width: 700px)').matches) return idle();
+      var after = d.querySelector('[data-chat-after]');
+      var done = false, timer = 0;
+      var go = function () {
+        if (done) return;
+        done = true;
+        w.removeEventListener('scroll', onScroll);
+        clearTimeout(timer);
+        idle();
+      };
+      var onScroll = function () {
+        if (after ? after.getBoundingClientRect().bottom < w.innerHeight * 0.4 : w.scrollY > w.innerHeight * 0.6) go();
+      };
+      w.addEventListener('scroll', onScroll, { passive: true });
+      if (!after) timer = setTimeout(go, 15000);
+      onScroll();
+    };
+    if (d.readyState === 'complete') start(); else w.addEventListener('load', start);
   })();
 </script>

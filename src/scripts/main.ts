@@ -7,6 +7,7 @@ import { initNav } from './nav';
 import { initDialogs, openDialog } from './dialogs';
 import { initSearch } from './search';
 import { initForms } from './forms';
+import { initSwipeRows } from './swipe';
 
 // First, so it measures the first screen and starts waiting before anything else runs.
 initLoader();
@@ -15,6 +16,7 @@ initNav();
 initDialogs();
 initSearch();
 initForms();
+initSwipeRows();
 
 const slider = document.querySelector<HTMLElement>('[data-hero-slider]');
 if (slider) import('./hero-slider').then((m) => m.initHeroSlider(slider));

@@ -108,8 +108,10 @@ em.serif, .serif-italic { font-family: var(--font-display); font-style: italic; 
 .on-dark .rule { background: var(--line-dark); }
 
 /* ---------- Links & buttons ---------- */
+/* Always as wide as its text: stretched by a grid or flex column, the underline stub ended up
+   far from the words. */
 .link {
-  position: relative; display: inline-flex; align-items: center; gap: 0.55em;
+  position: relative; display: inline-flex; align-items: center; gap: 0.55em; width: fit-content; max-width: 100%;
   font-weight: 600; font-size: 0.82rem; letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none;
   padding-block: 0.4em;
 }
@@ -118,6 +120,25 @@ em.serif, .serif-italic { font-family: var(--font-display); font-style: italic; 
   transform-origin: right; transform: scaleX(0.35); transition: transform 0.5s var(--ease-out);
 }
 .link:hover::after, .link:focus-visible::after { transform-origin: left; transform: scaleX(1); }
+/* Touch screens never hover, so the stub would never grow: show the whole underline. */
+@media (hover: none) { .link::after { transform: scaleX(1); } }
+
+/* ---------- Swipe rows (phones) ---------- */
+/* A grid of cards becomes a sideways scroll-snap row with the next card peeking in, instead of
+   a stack several screens tall; swipe.ts fills the progress line below as it scrolls. */
+.rail-m__progress { display: none; }
+@media (max-width: 700px) {
+  .rail-m {
+    display: flex !important; gap: 12px !important; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter);
+  }
+  .rail-m::-webkit-scrollbar { display: none; }
+  .rail-m > * { flex: 0 0 min(84%, 340px); scroll-snap-align: start; }
+  .rail-m__progress { display: block; height: 2px; margin-top: 20px; border-radius: 2px; background: var(--line); overflow: hidden; }
+  .on-dark .rail-m__progress { background: var(--line-dark); }
+  .rail-m__progress i { display: block; height: 100%; background: var(--brass); transform-origin: left; transform: scaleX(0.3); }
+}
 .link .arrow { transition: transform 0.45s var(--ease-out); }
 .link:hover .arrow { transform: translateX(4px); }
 
@@ -293,6 +314,13 @@ a.mega__col-title:hover { color: var(--brass-bright); }
 .mobile-nav__panel a { display: block; padding: 8px 0; text-decoration: none; color: rgb(255 253 249 / 0.78); }
 .mobile-nav__panel .group-title { display: block; padding: 12px 0 4px; font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--brass); text-decoration: none; }
 .mobile-nav__foot { margin-top: auto; padding-block: 24px 40px; display: grid; gap: 18px; }
+.mobile-nav__call { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mobile-nav__call a { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--line-dark); border-radius: var(--radius); text-decoration: none; font-size: 0.9rem; letter-spacing: 0; white-space: nowrap; }
+.mobile-nav__call a:active { background: rgb(255 253 249 / 0.06); }
+.mobile-nav__call svg { width: 16px; height: 16px; flex: none; color: var(--brass); }
+.mobile-nav__call small { display: block; font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--stone-light); }
+/* The chat widget sits above everything; while the menu is open it would cover the menu's foot. */
+html[data-menu-open] chat-widget { visibility: hidden; }
 
 /* ==========================================================================
    Footer
@@ -560,7 +588,9 @@ html:has(dialog[open]) { overflow: hidden; }
 .gallery__item:last-child:not(:first-child) { grid-column: span var(--last); }
 .gallery__item img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease-out); }
 .gallery__item:hover img { transform: scale(1.05); }
-.lightbox { --dialog-w: 100vw; max-height: 100dvh; margin: 0; height: 100dvh; max-width: 100vw; }
+/* Full screen. dialog.dialog (above) outranks a bare .lightbox, which left a strip of page
+   showing around it. */
+dialog.dialog.lightbox { --dialog-w: 100vw; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; }
 .lightbox .dialog__panel { height: 100dvh; max-height: none; border-radius: 0; background: rgb(10 10 9 / 0.97); display: grid; grid-template-rows: auto 1fr auto; color: var(--white); overflow: hidden; }
 .lightbox__stage { position: relative; display: grid; place-items: center; padding: 0 clamp(12px, 6vw, 96px); min-height: 0; }
 /* lightbox.ts sizes the image to fit the stage itself, so its box is known before the full
@@ -631,6 +661,19 @@ html:has(dialog[open]) { overflow: hidden; }
 .rail__cta { color: var(--brass); justify-self: start; }
 .rail__panel--end { grid-template-columns: 1fr; padding: clamp(32px, 4vw, 56px); border: 1px solid var(--line-dark); border-radius: var(--radius); }
 
+/* Phones: a sideways swipe row of project cards with the counter and bar above it. */
+.rail.is-swipe .rail__meter { display: grid; justify-items: start; }
+.rail.is-swipe .rail__head { margin-bottom: 28px; }
+.rail.is-swipe .rail__track {
+  display: flex; gap: 14px; max-width: none; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none;
+}
+.rail.is-swipe .rail__track::-webkit-scrollbar { display: none; }
+.rail.is-swipe .rail__panel { flex: 0 0 86%; align-content: start; align-items: start; scroll-snap-align: start; }
+.rail.is-swipe .rail__index { font-size: 2.6rem; }
+.rail.is-swipe .rail__title { font-size: var(--step-2); }
+.rail.is-swipe .rail__panel--end { padding: 28px 22px; }
+
 .rail.is-pinned .rail__runway { height: var(--rail-height, auto); }
 .rail.is-pinned .rail__viewport {
   position: sticky; top: 0; height: 100vh; height: 100svh;
@@ -666,7 +709,22 @@ html:has(dialog[open]) { overflow: hidden; }
 .brand-filter__pill { position: absolute; inset: -1px; z-index: 0; border-radius: 999px; background: var(--ink); }
 
 .brand-grid { list-style: none; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
-.brand-card a { display: grid; height: 100%; text-decoration: none; color: inherit; background: var(--white); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; transition: border-color 0.4s var(--ease-out), box-shadow 0.5s var(--ease-out), transform 0.5s var(--ease-out); }
+/* Phones: the filters become one sideways row (they wrapped into a screenful of pills) and
+   the brands two columns. */
+@media (max-width: 700px) {
+  .brand-filter {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
+    margin-inline: calc(var(--gutter) * -1); padding: 2px var(--gutter) 4px; scroll-padding-inline: var(--gutter);
+    mask-image: linear-gradient(to right, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
+  }
+  .brand-filter::-webkit-scrollbar { display: none; }
+  .brand-filter__btn { flex: none; scroll-snap-align: start; }
+  .brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .brand-card__meta { padding: 10px 12px 12px; }
+  .brand-card__name { font-size: 1rem; }
+  .brand-card__known { font-size: 0.72rem; }
+}
+.brand-card a { display: grid; grid-template-rows: auto 1fr; height: 100%; text-decoration: none; color: inherit; background: var(--white); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; transition: border-color 0.4s var(--ease-out), box-shadow 0.5s var(--ease-out), transform 0.5s var(--ease-out); }
 .brand-card a:hover, .brand-card a:focus-visible { border-color: var(--line-strong); box-shadow: 0 24px 50px -30px rgb(14 14 13 / 0.45); transform: translateY(-3px); }
 .brand-card__stage { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; background: var(--paper); }
 .brand-card__logo { display: grid; place-items: center; width: 100%; height: 100%; padding: 14% 16%; transition: opacity 0.45s var(--ease-out), transform 0.6s var(--ease-out); }

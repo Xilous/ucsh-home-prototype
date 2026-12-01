@@ -38,12 +38,13 @@ const projects = (await allCaseStudies()).filter((c) => c.data.categories.includ
   <section class="section on-dark">
     <div class="container">
       <SectionHead eyebrow="02 — Industries" title="Built for high-traffic, high-stakes buildings" split lede="Hospitals, school boards, transit, government and mixed-use developments: each with its own code, security and durability requirements." />
-      <div class="grid" style="--min:250px" data-reveal-group>
+      <div class="grid rail-m" style="--min:250px" data-reveal-group>
         <Tile variant="overlay" title="Hospitals" href="/home/commercial/hospitals/" image="/2021/02/hospital.jpg" alt="Hospital" index="01" />
         <Tile variant="overlay" title="Schools" href="/home/commercial/school/" image="/2021/02/school.jpg" alt="School" index="02" />
         <Tile variant="overlay" title="Commercial / Mixed Use" href="/home/commercial/commercial-mixed-use/" image="/2021/02/COMMERCIAL.jpg" alt="Commercial" index="03" />
         <Tile variant="overlay" title="Institutional" href="/home/commercial/institutional/" image="/2021/02/central-bank.jpg" alt="Bank of Canada Headquarters" index="04" />
       </div>
+      <div class="rail-m__progress" aria-hidden="true"><i></i></div>
     </div>
   </section>
 

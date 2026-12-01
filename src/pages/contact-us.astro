@@ -50,7 +50,7 @@ const formId = integrations.contactFormId;
         </div>
       </aside>
 
-      <div class="contact-stage__form" data-reveal="up" data-delay="0.1">
+      <div class="contact-stage__form" data-reveal="up" data-delay="0.1" data-chat-after>
         <header class="contact-stage__head">
           <span class="eyebrow" data-inquiry-label>Get in touch</span>
           <h2 class="h2">How can we help?</h2>
@@ -145,4 +145,11 @@ const formId = integrations.contactFormId;
   .contact-stage__head .h2 { font-size: var(--step-3); }
   .contact-stage__frame { margin-inline: -8px; }
   .contact-stage__frame iframe { display: block; min-height: 640px; }
+  /* Phones: the card nearly meets the screen edges, so the embedded form's own padding does
+     not squeeze the fields to two thirds of the width. */
+  @media (max-width: 600px) {
+    .contact-stage__form { margin-inline: calc(var(--gutter) * -1 + 8px); padding: 24px 12px 12px; border-radius: 4px; }
+    .contact-stage__head { padding-inline: 10px; }
+    .contact-stage__frame { margin-inline: -12px; }
+  }
 </style>

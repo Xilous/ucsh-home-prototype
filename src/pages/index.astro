@@ -87,11 +87,12 @@ for (const [slug, page] of Object.entries(security)) for (const g of page.groups
       <SectionHead eyebrow="Since 1987" title="Architectural hardware for all the ways you work, live and aspire" split>
         <p class="lede">From a single showroom in Leaside to a family of companies across Canada, our specialists supply, install and service the hardware that makes buildings and homes work.</p>
       </SectionHead>
-      <div class="grid" style="--min:300px" data-reveal-group>
+      <div class="grid rail-m" style="--min:300px" data-reveal-group>
         {divisions.map((d, i) => (
           <Tile variant="overlay" ratio="3 / 4" index={String(i + 1).padStart(2, '0')} {...d} />
         ))}
       </div>
+      <div class="rail-m__progress" aria-hidden="true"><i></i></div>
     </div>
   </section>
 
@@ -163,9 +164,10 @@ for (const [slug, page] of Object.entries(security)) for (const g of page.groups
       <SectionHead eyebrow="From the blog" title="Hardware know-how" split>
         <a class="link" href={href('/blogs/')}>All articles <Icon name="arrow" class="arrow" /></a>
       </SectionHead>
-      <div class="grid" style="--min:300px;--grid-gap:48px 28px" data-reveal-group>
+      <div class="grid rail-m" style="--min:300px;--grid-gap:48px 28px" data-reveal-group>
         {posts.map((p) => <PostCard post={p} />)}
       </div>
+      <div class="rail-m__progress" aria-hidden="true"><i></i></div>
     </div>
   </section>
 

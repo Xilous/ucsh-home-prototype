@@ -77,7 +77,7 @@ if (facts.length && firstPara) body = body.replace(firstPara[0], '');
           <div class="stack" style="--stack:14px"><span class="eyebrow" data-reveal="up">More projects</span><h2 class="h2" data-split>{cats[primary]?.label}</h2></div>
           <a class="link" href={href(`/case_study_category/${primary}/`)} data-reveal="up">View all <Icon name="arrow" class="arrow" /></a>
         </header>
-        <div class="grid" style="--min:300px" data-reveal-group>
+        <div class="grid rail-m" style="--min:300px" data-reveal-group>
           {more.map((m) => (
             <a class="tile tile--overlay" href={href(`/case_studies/${m.id}/`)}>
               <div class="tile__media"><Media src={m.data.image} alt={m.data.title} sizes="(min-width: 1100px) 33vw, 100vw" max={960} /></div>
@@ -85,6 +85,7 @@ if (facts.length && firstPara) body = body.replace(firstPara[0], '');
             </a>
           ))}
         </div>
+        <div class="rail-m__progress" aria-hidden="true"><i></i></div>
       </div>
     </section>
   )}

@@ -88,6 +88,7 @@ function initMobile() {
     nav.hidden = false;
     toggle.setAttribute('aria-expanded', 'true');
     document.documentElement.style.overflow = 'hidden';
+    document.documentElement.dataset.menuOpen = '';
     closeBtn?.focus();
     if (reduce()) return;
     const r = toggle.getBoundingClientRect();
@@ -105,6 +106,7 @@ function initMobile() {
     nav.hidden = true;
     nav.style.clipPath = '';
     document.documentElement.style.overflow = '';
+    delete document.documentElement.dataset.menuOpen;
     toggle.focus();
   };
   toggle.addEventListener('click', open);

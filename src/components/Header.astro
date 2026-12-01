@@ -1,6 +1,6 @@
 ---
 import { primaryNav, hardwareMenu } from '../config/nav';
-import { company } from '../config/site';
+import { company, locations } from '../config/site';
 import { href, isActive } from '../lib/url';
 import Icon from './Icon.astro';
 import Media from './Media.astro';
@@ -144,6 +144,15 @@ const socialIcon = { Facebook: 'facebook', Instagram: 'instagram', LinkedIn: 'li
       ))}
     </ul>
     <div class="mobile-nav__foot">
+      {/* On a phone, calling is one tap away. */}
+      <div class="mobile-nav__call">
+        {locations.filter((l) => l.id === 'leaside' || l.id === 'head-office').map((l) => (
+          <a href={`tel:+1${l.phone.replace(/\D/g, '')}`}>
+            <Icon name="phone" />
+            <span><small>{l.id === 'leaside' ? 'Showroom' : 'Head office'}</small>{l.phone}</span>
+          </a>
+        ))}
+      </div>
       <a class="btn btn--brass" href={href('/contact-us/')}>Ask an expert</a>
       <div class="socials">
         {company.socials.map((s) => <a href={s.href} target="_blank" rel="noopener" aria-label={`Follow on ${s.name}`}><Icon name={socialIcon[s.name]} /></a>)}
