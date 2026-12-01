@@ -11,13 +11,12 @@ A re-envisioned marketing site for Upper Canada Specialty Hardware, rebuilt from
 
 ```bash
 npm install
-npm run media     # first time only: downloads legacy images, writes WebP variants to public/media
 npm run dev       # http://localhost:4321
 npm run build     # static site in dist/, plus search index, sitemap and robots.txt
 npm run verify    # legacy parity check against dist/
 ```
 
-Node 22.23 or newer.
+Node 22.23 or newer. The WebP images in `public/media` are committed; `npm run media` is only needed to regenerate them from the legacy originals.
 
 ## Legacy feature parity
 
