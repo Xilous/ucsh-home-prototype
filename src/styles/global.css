@@ -387,6 +387,12 @@ html[data-menu-open] chat-widget { visibility: hidden; }
 .page-hero__media { position: absolute; inset: -8% 0 0 0; z-index: -2; }
 .page-hero__media img { width: 100%; height: 100%; object-fit: cover; }
 .page-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(14 14 13 / 0.94) 0%, rgb(14 14 13 / 0.55) 55%, rgb(14 14 13 / 0.4) 100%); }
+/* Full-screen variant: the first view is the hero alone, title set low, a cue to scroll. */
+.page-hero--full { display: flex; flex-direction: column; justify-content: flex-end; min-height: min(100svh, 1100px); padding-bottom: clamp(120px, 15vh, 160px); }
+.page-hero__cue { position: absolute; left: 50%; bottom: clamp(22px, 3.5vh, 40px); translate: -50% 0; display: grid; justify-items: center; gap: 10px; font-size: 0.64rem; letter-spacing: 0.26em; text-transform: uppercase; color: rgb(255 253 249 / 0.6); }
+.page-hero__cue i { width: 1px; height: 38px; position: relative; overflow: hidden; background: rgb(255 253 249 / 0.25); }
+.page-hero__cue i::after { content: ''; position: absolute; left: 0; top: -40%; width: 100%; height: 40%; background: var(--brass); animation: cue 2.2s var(--ease-in-out) infinite; }
+@media (prefers-reduced-motion: reduce) { .page-hero__cue i::after { animation: none; top: 30%; } }
 .page-hero h1 { font-size: var(--step-5); max-width: 16ch; margin-block: 18px 0; }
 .page-hero .lede { margin-top: 24px; color: rgb(255 253 249 / 0.78); max-width: 56ch; }
 .page-hero__actions { margin-top: 32px; }
@@ -797,7 +803,35 @@ html.motion-fallback .split-w { overflow: visible; }
 .loader { display: none; }
 html.motion .loader { display: block; position: fixed; inset: 0; z-index: 2147483647; }
 html.motion-fallback .loader { display: none; }
-.loader__door { position: absolute; inset: 0; background: var(--ink); }
+/* Two ink doors meeting at the seam (each a pixel past half, so no hairline shows between
+   them). They slide apart to open. Each casts a soft shadow from its leading edge onto the
+   page, faded in only once the doors have parted (.is-opening, set by loader.ts): closed,
+   each shadow would lie across the other door as a dark band beside the seam. */
+.loader__door { position: absolute; top: 0; bottom: 0; width: calc(50% + 1px); background: var(--ink); }
+.loader__door--left { left: 0; }
+.loader__door--right { right: 0; }
+.loader__door::before { content: ''; position: absolute; top: 0; bottom: 0; width: 72px; opacity: 0; pointer-events: none; }
+.loader__door--left::before { left: 100%; background: linear-gradient(to right, rgb(0 0 0 / 0.42), transparent); }
+.loader__door--right::before { right: 100%; background: linear-gradient(to left, rgb(0 0 0 / 0.42), transparent); }
+.loader.is-opening .loader__door::before { opacity: 1; transition: opacity 0.4s ease 0.45s; }
+/* A brass knob on each door, beside the seam: a bevelled rosette plate with a domed knob lit
+   from the upper left. They appear with the seam (before the script arrives, too) and ride
+   with their doors. */
+.loader__knob {
+  --knob: clamp(36px, 3.4vw, 52px);
+  position: absolute; top: 50%; width: var(--knob); aspect-ratio: 1; translate: 0 -50%; border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, #b58e55 0%, #8c6a36 58%, #5f4522 100%);
+  box-shadow: 0 14px 28px -10px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 240 210 / 0.28), inset 0 -1px 0 rgb(0 0 0 / 0.35);
+  animation: loader-knob 0.9s var(--ease-out) 0.25s both;
+}
+.loader__knob::after {
+  content: ''; position: absolute; inset: 17%; border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fbf0d4 0%, #e3c48c 16%, #c7a36c 40%, #9a7640 72%, #6b4f26 100%);
+  box-shadow: 0 6px 10px -2px rgb(0 0 0 / 0.55), inset 0 -3px 5px rgb(0 0 0 / 0.25);
+}
+.loader__door--left .loader__knob { right: clamp(24px, 3.2vw, 52px); }
+.loader__door--right .loader__knob { left: clamp(24px, 3.2vw, 52px); }
+@keyframes loader-knob { from { opacity: 0; scale: 0.6; } }
 .loader__seam {
   position: absolute; top: 0; bottom: 0; left: calc(50% - 1px); width: 2px;
   background: linear-gradient(to bottom, transparent, var(--brass) 22%, var(--brass) 78%, transparent);

@@ -30,7 +30,7 @@ const types = cats.flatMap((c) => c.sections.filter((s) => s.tiles.length).map((
 const brands = [...new Map(offerings.map((o) => [o.brand, o.brandName])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
 ---
 <Base>
-  <PageHero title="Hardware" eyebrow="Residential" lede="Canada’s most comprehensive lineup of hardware products and solutions at your fingertips." image={(heroes as Record<string, string>)['/residential-hardware/hardware/'] || '/2021/02/third_slide_bg.jpg'} crumbs={[{ label: 'Residential Hardware', href: '/residential-hardware/' }, { label: 'Hardware' }]}>
+  <PageHero full title="Hardware" eyebrow="Residential" lede="Canada’s most comprehensive lineup of hardware products and solutions at your fingertips." image={(heroes as Record<string, string>)['/residential-hardware/hardware/'] || '/2021/02/third_slide_bg.jpg'} crumbs={[{ label: 'Residential Hardware', href: '/residential-hardware/' }, { label: 'Hardware' }]}>
     <button class="btn btn--brass" type="button" data-dialog-open="product-info">Product info request <Icon name="arrow" class="arrow" /></button>
   </PageHero>
 

@@ -10,8 +10,14 @@ interface Props {
   image?: string | null;
   crumbs?: Crumb[];
   short?: boolean;
+  /**
+   * Fill the first screen, the title set low, with a scroll cue. For overview pages whose
+   * title and lede are brief: sized to its content, the hero ended part way down the screen
+   * and the first view closed on the top half of the next section.
+   */
+  full?: boolean;
 }
-const { title, eyebrow, lede, image, crumbs = [], short = false } = Astro.props;
+const { title, eyebrow, lede, image, crumbs = [], short = false, full = false } = Astro.props;
 const trail: Crumb[] = [{ label: 'Home', href: '/' }, ...crumbs];
 const crumbLd = {
   '@context': 'https://schema.org',
@@ -19,7 +25,7 @@ const crumbLd = {
   itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, ...(c.href ? { item: new URL(href(c.href), Astro.site).href } : {}) })),
 };
 ---
-<section class:list={['page-hero', { 'page-hero--short': short }]} data-parallax-root>
+<section class:list={['page-hero', { 'page-hero--short': short, 'page-hero--full': full }]} data-parallax-root>
   {image && (
     <div class="page-hero__media" data-parallax="16" data-parallax-from="top">
       <Media src={image} alt="" sizes="100vw" max={2400} priority />
@@ -38,5 +44,6 @@ const crumbLd = {
     {lede && <p class="lede" data-reveal="up" data-delay="0.25">{lede}</p>}
     {Astro.slots.has('default') && <div class="page-hero__actions" data-reveal="up" data-delay="0.35"><slot /></div>}
   </div>
+  {full && <span class="page-hero__cue" aria-hidden="true">Scroll<i></i></span>}
   <script type="application/ld+json" set:html={JSON.stringify(crumbLd)} />
 </section>

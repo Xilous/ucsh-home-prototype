@@ -95,7 +95,8 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
   <body class:list={[{ 'has-hero': hero }]}>
     <!-- Loading overlay: first in the body so it is painted with the very first frame. -->
     <div class="loader" data-loader aria-hidden="true">
-      <div class="loader__door" data-loader-door></div>
+      <div class="loader__door loader__door--left" data-loader-door><span class="loader__knob"></span></div>
+      <div class="loader__door loader__door--right" data-loader-door><span class="loader__knob"></span></div>
       <div class="loader__seam" data-loader-seam></div>
     </div>
     <a class="skip-link" href="#main">Skip to content</a>
