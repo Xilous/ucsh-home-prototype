@@ -815,12 +815,13 @@ html.motion-fallback .loader { display: none; }
 .loader__door--right::before { right: 100%; background: linear-gradient(to left, rgb(0 0 0 / 0.42), transparent); }
 .loader.is-opening .loader__door::before { opacity: 1; transition: opacity 0.4s ease 0.45s; }
 /* A small flat brass circle on each door, either side of the seam. Deliberately plain: a hint
-   that these are doors, left for the visitor to read, not a drawing of hardware. They appear
-   with the seam (before the script arrives, too) and ride with their doors. */
+   that these are doors, left for the visitor to read, not a drawing of hardware. They fade in
+   on the same frame the seam starts to grow (same delay as loader-seam below, a short fade),
+   so the three read as one mark, and ride with their doors. */
 .loader__dot {
   position: absolute; top: 50%; width: clamp(9px, 0.8vw, 12px); aspect-ratio: 1; translate: 0 -50%;
   border-radius: 50%; background: var(--brass);
-  animation: loader-dot 0.9s var(--ease-out) 0.25s both;
+  animation: loader-dot 0.45s var(--ease-out) 0.12s both;
 }
 .loader__door--left .loader__dot { right: clamp(18px, 2.2vw, 34px); }
 .loader__door--right .loader__dot { left: clamp(18px, 2.2vw, 34px); }
