@@ -6,7 +6,7 @@
  *
  * Built on Motion's "Loading overlay" example (a line reveal): a brass seam grows from the
  * centre with the real load progress, then the ink opens along it as a pair of sliding doors,
- * each with a brass knob that presses in, as if taken hold of, just before they slide apart.
+ * each marked only by a small brass circle beside the seam.
  * The seam starts growing from CSS, so there is a sign of life before this script has
  * even loaded; the script takes it over from wherever the CSS animation has got to. The
  * sequence has a minimum pace (see Pacing below), so a fast load still reads as a deliberate
@@ -36,8 +36,8 @@ const MAX_WAIT = 2400;
 const SEAM_MIN = 0.75;
 /** Its last stretch to full height always takes at least this long, so it never jumps. */
 const SEAM_FINISH = 0.45;
-/** A beat at full height before the doors move, long enough for the knobs' press to read. */
-const HOLD = 0.2;
+/** A beat at full height before the doors move. */
+const HOLD = 0.12;
 /** The doors' opening: a slow start, a decisive middle and a long settle. */
 const DOORS = 1.25;
 const DOORS_EASE = [0.5, 0, 0.1, 1] as const;
@@ -74,7 +74,6 @@ export function initLoader() {
   const loader = document.querySelector<HTMLElement>('[data-loader]');
   const seam = loader?.querySelector<HTMLElement>('[data-loader-seam]');
   const [left, right] = Array.from(loader?.querySelectorAll<HTMLElement>('[data-loader-door]') ?? []);
-  const knobs = Array.from(loader?.querySelectorAll<HTMLElement>('.loader__knob') ?? []);
 
   // Take over the head script's fallback timer: re-arm it so it covers this wait.
   window.clearTimeout(window.__motionFallback);
@@ -116,8 +115,6 @@ export function initLoader() {
       if (parted) return;
       parted = true;
       animate(seam, { opacity: 0 }, { duration: 0.5, ease: 'easeOut', delay: HOLD + 0.15 });
-      // The knobs press in through the hold, as if taken hold of, and ease back as the doors go.
-      if (knobs.length) animate(knobs, { transform: ['scale(1)', 'scale(0.86)', 'scale(1)'] }, { duration: HOLD + 0.4, times: [0, 0.4, 1], ease: 'easeInOut' });
       // Lets the doors' edge shadows fade in once there is page between them (global.css).
       loader.classList.add('is-opening');
       const slide = { duration: DOORS, ease: DOORS_EASE, delay: HOLD };

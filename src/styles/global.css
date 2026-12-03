@@ -814,24 +814,17 @@ html.motion-fallback .loader { display: none; }
 .loader__door--left::before { left: 100%; background: linear-gradient(to right, rgb(0 0 0 / 0.42), transparent); }
 .loader__door--right::before { right: 100%; background: linear-gradient(to left, rgb(0 0 0 / 0.42), transparent); }
 .loader.is-opening .loader__door::before { opacity: 1; transition: opacity 0.4s ease 0.45s; }
-/* A brass knob on each door, beside the seam: a bevelled rosette plate with a domed knob lit
-   from the upper left. They appear with the seam (before the script arrives, too) and ride
-   with their doors. */
-.loader__knob {
-  --knob: clamp(36px, 3.4vw, 52px);
-  position: absolute; top: 50%; width: var(--knob); aspect-ratio: 1; translate: 0 -50%; border-radius: 50%;
-  background: radial-gradient(circle at 50% 42%, #b58e55 0%, #8c6a36 58%, #5f4522 100%);
-  box-shadow: 0 14px 28px -10px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 240 210 / 0.28), inset 0 -1px 0 rgb(0 0 0 / 0.35);
-  animation: loader-knob 0.9s var(--ease-out) 0.25s both;
+/* A small flat brass circle on each door, either side of the seam. Deliberately plain: a hint
+   that these are doors, left for the visitor to read, not a drawing of hardware. They appear
+   with the seam (before the script arrives, too) and ride with their doors. */
+.loader__dot {
+  position: absolute; top: 50%; width: clamp(9px, 0.8vw, 12px); aspect-ratio: 1; translate: 0 -50%;
+  border-radius: 50%; background: var(--brass);
+  animation: loader-dot 0.9s var(--ease-out) 0.25s both;
 }
-.loader__knob::after {
-  content: ''; position: absolute; inset: 17%; border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, #fbf0d4 0%, #e3c48c 16%, #c7a36c 40%, #9a7640 72%, #6b4f26 100%);
-  box-shadow: 0 6px 10px -2px rgb(0 0 0 / 0.55), inset 0 -3px 5px rgb(0 0 0 / 0.25);
-}
-.loader__door--left .loader__knob { right: clamp(24px, 3.2vw, 52px); }
-.loader__door--right .loader__knob { left: clamp(24px, 3.2vw, 52px); }
-@keyframes loader-knob { from { opacity: 0; scale: 0.6; } }
+.loader__door--left .loader__dot { right: clamp(18px, 2.2vw, 34px); }
+.loader__door--right .loader__dot { left: clamp(18px, 2.2vw, 34px); }
+@keyframes loader-dot { from { opacity: 0; } }
 .loader__seam {
   position: absolute; top: 0; bottom: 0; left: calc(50% - 1px); width: 2px;
   background: linear-gradient(to bottom, transparent, var(--brass) 22%, var(--brass) 78%, transparent);
