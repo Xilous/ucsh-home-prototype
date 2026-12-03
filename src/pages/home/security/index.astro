@@ -9,6 +9,13 @@ import { href } from '../../../lib/url';
 import heroes from '../../../data/heroes.json';
 import security from '../../../data/security.json';
 
+/**
+ * What the hero's "peace of mind" is retyped into: the division's four subpages (Services,
+ * Products, Industries, Preventative Maintenance Programs). "Maintenance" stands for the last
+ * so every word fits the line "peace of mind" sits on, and the heading never grows a line.
+ */
+const securityWords = ['services', 'products', 'industries', 'maintenance'];
+
 const titles = (slug: keyof typeof security) => security[slug].groups.flatMap((g) => g.items.map((i) => i.title));
 const panels = [
   {
@@ -58,6 +65,7 @@ const brands = [
 <Base>
   <PageHero
     title="Unmatched peace of mind"
+    cycle={{ phrase: 'peace of mind', words: securityWords }}
     eyebrow="Security division"
     lede="Upper Canada’s security division is among the largest commercial and residential security service providers in the nation. We design, install and maintain technology-based systems that reduce risk, increase efficiency and ensure compliance to protect end-user clients across Canada."
     image={(heroes as Record<string, string>)['/home/security/']}

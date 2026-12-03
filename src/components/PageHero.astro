@@ -16,8 +16,14 @@ interface Props {
    * and the first view closed on the top half of the next section.
    */
   full?: boolean;
+  /**
+   * A phrase of the title that a typewriter retypes into each of these words and back, coming
+   * to rest on the phrase (typer.ts). The phrase is set on a line of its own.
+   */
+  cycle?: { phrase: string; words: string[] };
 }
-const { title, eyebrow, lede, image, crumbs = [], short = false, full = false } = Astro.props;
+const { title, eyebrow, lede, image, crumbs = [], short = false, full = false, cycle } = Astro.props;
+const at = cycle ? title.indexOf(cycle.phrase) : -1;
 const trail: Crumb[] = [{ label: 'Home', href: '/' }, ...crumbs];
 const crumbLd = {
   '@context': 'https://schema.org',
@@ -40,7 +46,11 @@ const crumbLd = {
       </ol>
     </nav>
     {eyebrow && <span class="eyebrow" style="margin-top:28px" data-reveal="up" data-delay="0.05">{eyebrow}</span>}
-    <h1 data-split>{title}</h1>
+    {cycle && at >= 0 ? (
+      <h1 data-split data-typer={JSON.stringify(cycle.words)}>{title.slice(0, at)}<span class="typer" data-typer-phrase>{cycle.phrase}</span>{title.slice(at + cycle.phrase.length)}</h1>
+    ) : (
+      <h1 data-split>{title}</h1>
+    )}
     {lede && <p class="lede" data-reveal="up" data-delay="0.25">{lede}</p>}
     {Astro.slots.has('default') && <div class="page-hero__actions" data-reveal="up" data-delay="0.35"><slot /></div>}
   </div>

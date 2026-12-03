@@ -33,6 +33,9 @@ if (steps.length) import('./sticky-steps').then((m) => steps.forEach((s) => m.in
 const panels = document.querySelectorAll<HTMLElement>('[data-expand-panels]');
 if (panels.length) import('./expand-panels').then((m) => panels.forEach((p) => m.initExpandPanels(p)));
 
+const typers = document.querySelectorAll<HTMLElement>('[data-typer]');
+if (typers.length) import('./typer').then((m) => typers.forEach((t) => m.initTyper(t)));
+
 const galleries = document.querySelectorAll<HTMLElement>('[data-lightbox]');
 if (galleries.length) import('./lightbox').then((m) => galleries.forEach((g) => m.initLightbox(g)));
 
