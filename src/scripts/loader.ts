@@ -7,7 +7,9 @@
  * Built on Motion's "Loading overlay" example (a clip-path line reveal): a brass seam grows
  * from the centre with the real load progress, then the ink parts along it like a pair of
  * doors. The seam starts growing from CSS, so there is a sign of life before this script has
- * even loaded; the script takes it over from wherever the CSS animation has got to.
+ * even loaded; the script takes it over from wherever the CSS animation has got to. The
+ * sequence has a minimum pace (see Pacing below), so a fast load still reads as a deliberate
+ * opening rather than a flash.
  *
  * Safety: the overlay only exists with html.motion, which the head script sets only when
  * motion is allowed, so without JavaScript or under prefers-reduced-motion it is never shown.
@@ -23,10 +25,23 @@ declare global {
 
 /** The longest the overlay waits for fonts and images, from the moment this script runs. */
 const MAX_WAIT = 2400;
-/** Loads that finish this quickly (a cached page) skip the seam and open at once. */
-const INSTANT = 150;
-/** The site's ease-out (motion.ts EASE), kept here so this module imports nothing of ours. */
-const OPEN_EASE = [0.22, 1, 0.36, 1] as const;
+
+/*
+ * Pacing. However fast the page loads, the sequence never runs quicker than this: a cached
+ * page used to flash the ink and snap open in a fifth of a second, which disoriented more
+ * than it helped. Times in seconds.
+ */
+/** The seam never reaches full height sooner than this after the script starts. */
+const SEAM_MIN = 0.75;
+/** Its last stretch to full height always takes at least this long, so it never jumps. */
+const SEAM_FINISH = 0.45;
+/** A beat at full height before the doors move. */
+const HOLD = 0.12;
+/** The doors' opening: a slow start, a decisive middle and a long settle. */
+const DOORS = 1.25;
+const DOORS_EASE = [0.5, 0, 0.1, 1] as const;
+/** Entrance animations start once the doors have visibly parted (about a sixth open). */
+const REVEAL_AFTER = 0.3;
 
 let markRevealed!: () => void;
 /** Resolves when the page comes into view: as the overlay opens, or at once without one. */
@@ -76,7 +91,7 @@ export function initLoader() {
   window.__motionFallback = window.setTimeout(() => {
     root.classList.add('motion-fallback');
     markRevealed();
-  }, MAX_WAIT + 1500);
+  }, MAX_WAIT + (SEAM_MIN + HOLD + REVEAL_AFTER) * 1000 + 1750);
 
   // Hand the seam from its CSS intro animation to Motion, starting from where it is now.
   const now = getComputedStyle(seam).transform;
@@ -94,18 +109,29 @@ export function initLoader() {
     if (opened) return;
     opened = true;
     window.clearTimeout(cap);
-    const instant = performance.now() - started < INSTANT;
-    // A slow load lets the seam reach full height before the doors part; a cached one opens straight away.
-    const delay = instant ? 0 : 0.22;
-    if (!instant) animate(seam, { transform: 'scaleY(1)' }, { type: 'spring', stiffness: 500, damping: 40 });
-    animate(seam, { opacity: 0 }, { duration: 0.4, ease: 'easeOut', delay: delay + 0.1 });
-    animate(door, { clipPath: [doors(0), doors(100)] }, { duration: 1.05, ease: OPEN_EASE, delay })
-      .then(() => loader.remove());
-    loader.style.pointerEvents = 'none';
-    window.setTimeout(() => {
-      window.clearTimeout(window.__motionFallback);
-      markRevealed();
-    }, delay * 1000);
+    // The seam finishes its climb, at the pace SEAM_MIN and SEAM_FINISH allow, holds, and only
+    // then do the doors part.
+    const elapsed = (performance.now() - started) / 1000;
+    const climb = Math.max(SEAM_FINISH, SEAM_MIN - elapsed);
+    const climbed = animate(seam, { transform: 'scaleY(1)' }, { duration: climb, ease: 'easeInOut' });
+    // The doors wait for the climb to actually finish (it can start a frame late), with a timer
+    // in case its promise never settles.
+    let parted = false;
+    const part = () => {
+      if (parted) return;
+      parted = true;
+      animate(seam, { opacity: 0 }, { duration: 0.5, ease: 'easeOut', delay: HOLD + 0.15 });
+      animate(door, { clipPath: [doors(0), doors(100)] }, { duration: DOORS, ease: DOORS_EASE, delay: HOLD })
+        .then(() => loader.remove());
+      // Clicks stay blocked until the doors actually move.
+      window.setTimeout(() => { loader.style.pointerEvents = 'none'; }, HOLD * 1000);
+      window.setTimeout(() => {
+        window.clearTimeout(window.__motionFallback);
+        markRevealed();
+      }, (HOLD + REVEAL_AFTER) * 1000);
+    };
+    climbed.then(part, part);
+    window.setTimeout(part, climb * 1000 + 250);
   };
   const cap = window.setTimeout(open, MAX_WAIT);
 
