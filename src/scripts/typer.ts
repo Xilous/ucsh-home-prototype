@@ -1,7 +1,7 @@
 /**
  * Typewriter headline: one phrase of a heading is retyped into other words and back, as if by
  * someone at a keyboard, resting on the original between rounds. The Security hero uses it:
- * its "peace of mind" visits the division's subpages.
+ * its "peace of mind" visits what clients come to the division for.
  *
  * Each round types three of the words, then returns to the resting phrase and holds it. The
  * words are picked at random, but a word one round left out is always in the next, and no

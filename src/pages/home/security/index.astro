@@ -10,11 +10,14 @@ import heroes from '../../../data/heroes.json';
 import security from '../../../data/security.json';
 
 /**
- * What the hero's "peace of mind" is retyped into: the division's four subpages (Services,
- * Products, Industries, Preventative Maintenance Programs). "Maintenance" stands for the last
- * so every word fits the line "peace of mind" sits on, and the heading never grows a line.
+ * What the hero's "peace of mind" is retyped into: what clients come to the division for,
+ * taken from its subpages. PMPs are the Preventative Maintenance Programs; access control,
+ * CCTV, consulting and lock service are on Services; exit devices and high security keys on
+ * Products. Each must fit the line "peace of mind" sits on at a 360px phone (320px of line;
+ * "access control", the longest, takes 295px), or the heading would grow a line for good.
+ * "Door operators" (313px) and "automatic doors" (341px) were too long.
  */
-const securityWords = ['services', 'products', 'industries', 'maintenance'];
+const securityWords = ['PMPs', 'access control', 'CCTV', 'high security', 'exit devices', 'lock service', 'consulting'];
 
 const titles = (slug: keyof typeof security) => security[slug].groups.flatMap((g) => g.items.map((i) => i.title));
 const panels = [
