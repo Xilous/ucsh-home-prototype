@@ -839,11 +839,14 @@ html.motion-fallback .loader { display: none; }
 /* Cross-document view transitions between pages (progressive). The opt-in itself,
    @view-transition, is inline in the Base layout's head: Chrome reads it before an uncached
    stylesheet like this one arrives, and cancels the transition if it is not there yet. */
-::view-transition-old(root) { animation: 0.35s var(--ease-out) both vt-out; }
-::view-transition-new(root) { animation: 0.5s var(--ease-out) both vt-in; }
-@keyframes vt-out { to { opacity: 0; } }
-/* A plain crossfade into the next page's loading overlay; the overlay's doors are the entrance,
-   so the page itself does not also slide. */
+/* The next page (its dark loading overlay) fades in over the old page, which stays fully
+   opaque underneath until the fade is done. Fading the old page out at the same time showed
+   whatever lies behind the transition, which is the canvas, painted the body's light paper
+   colour: a bright flash between two dark screens. Normal blending, because the browser's
+   default plus-lighter adds the two pages together, and with the old one held opaque it would
+   never fade out. The overlay's doors are the entrance, so the page does not also slide. */
+::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: 0.4s var(--ease-out) both vt-in; mix-blend-mode: normal; }
 @keyframes vt-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
 
