@@ -84,8 +84,29 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
         var d = document.documentElement;
         if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
           d.classList.add('motion');
+          // Hold scrolling while the loading overlay covers the page: scrolling blind under it
+          // left visitors somewhere they had not chosen once it opened. Input is dropped, not
+          // queued, since replaying it would move the page after they had stopped. Only wheel,
+          // touch and scroll keys are held (no overflow change, so nothing shifts and the
+          // browser can still restore a reload's scroll position). loader.ts releases it as
+          // the doors open; the fallback below releases it if that script never runs.
+          var keys = { ' ': 1, PageUp: 1, PageDown: 1, Home: 1, End: 1, ArrowUp: 1, ArrowDown: 1 };
+          var stop = function (e) { e.preventDefault(); };
+          var key = function (e) {
+            var t = e.target;
+            if (keys[e.key] && !(t && t.closest && t.closest('input, textarea, select, [contenteditable]'))) e.preventDefault();
+          };
+          var held = { passive: false };
+          window.addEventListener('wheel', stop, held);
+          window.addEventListener('touchmove', stop, held);
+          window.addEventListener('keydown', key);
+          window.__releaseScroll = function () {
+            window.removeEventListener('wheel', stop, held);
+            window.removeEventListener('touchmove', stop, held);
+            window.removeEventListener('keydown', key);
+          };
           // If the motion script never runs, reveal everything after a moment.
-          window.__motionFallback = window.setTimeout(function () { d.classList.add('motion-fallback'); }, 3200);
+          window.__motionFallback = window.setTimeout(function () { d.classList.add('motion-fallback'); window.__releaseScroll(); }, 3200);
         }
       })();
     </script>

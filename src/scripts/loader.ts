@@ -21,7 +21,11 @@
 import { animate } from 'motion';
 
 declare global {
-  interface Window { __motionFallback?: number }
+  interface Window {
+    __motionFallback?: number;
+    /** Set by the head script, which holds scrolling while the overlay is shut. */
+    __releaseScroll?: () => void;
+  }
 }
 
 /** The longest the overlay waits for fonts and images, from the moment this script runs. */
@@ -43,6 +47,13 @@ const DOORS = 1.25;
 const DOORS_EASE = [0.5, 0, 0.1, 1] as const;
 /** Entrance animations start once the doors have visibly parted (about a sixth open). */
 const REVEAL_AFTER = 0.3;
+/**
+ * Scrolling is held until the doors are about 70% open: the page is plainly visible by then,
+ * and holding it through the doors' slow settle would feel like the page had frozen.
+ */
+const SCROLL_AFTER = 0.55;
+
+const releaseScroll = () => window.__releaseScroll?.();
 
 let markRevealed!: () => void;
 /** Resolves when the page comes into view: as the overlay opens, or at once without one. */
@@ -79,13 +90,15 @@ export function initLoader() {
   window.clearTimeout(window.__motionFallback);
   if (!loader || !seam || !left || !right || !root.classList.contains('motion') || root.classList.contains('motion-fallback')) {
     loader?.remove();
+    releaseScroll();
     markRevealed();
     return;
   }
   window.__motionFallback = window.setTimeout(() => {
     root.classList.add('motion-fallback');
+    releaseScroll();
     markRevealed();
-  }, MAX_WAIT + (SEAM_MIN + HOLD + REVEAL_AFTER) * 1000 + 1750);
+  }, MAX_WAIT + (SEAM_MIN + HOLD + SCROLL_AFTER) * 1000 + 1750);
 
   // Hand the seam from its CSS intro animation to Motion, starting from where it is now.
   const now = getComputedStyle(seam).transform;
@@ -123,10 +136,11 @@ export function initLoader() {
         .then(() => loader.remove());
       // Clicks stay blocked until the doors actually move.
       window.setTimeout(() => { loader.style.pointerEvents = 'none'; }, HOLD * 1000);
+      window.setTimeout(markRevealed, (HOLD + REVEAL_AFTER) * 1000);
       window.setTimeout(() => {
         window.clearTimeout(window.__motionFallback);
-        markRevealed();
-      }, (HOLD + REVEAL_AFTER) * 1000);
+        releaseScroll();
+      }, (HOLD + SCROLL_AFTER) * 1000);
     };
     climbed.then(part, part);
     window.setTimeout(part, climb * 1000 + 250);
